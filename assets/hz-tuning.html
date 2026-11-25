@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>Hzチューニング — NULL//BASE TOOL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#010301; --panel:rgba(3,18,7,.9); --line:#123d1f; --line-bright:#1f7a3a;
+    --green:#00ff41; --cyan:#00e5ff; --amber:#ffb300;
+    --text:#d6ffe0; --text-dim:#8fbf9a; --text-faint:#55765e;
+    --mono:'Share Tech Mono', ui-monospace, monospace;
+    --sans:'Noto Sans JP', system-ui, sans-serif;
+    --display:'Zen Kaku Gothic New','Noto Sans JP',sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.7; min-height:100vh; padding:28px 16px 48px; }
+  button{ min-height:44px; }
+  .wrap{ max-width:560px; margin:0 auto; }
+  .card{ background:var(--panel); border:1px solid var(--line); padding:24px 22px; position:relative; }
+  .card::before{ content:""; position:absolute; top:0; left:0; width:26px; height:26px; border-top:2px solid var(--green); border-left:2px solid var(--green); opacity:.8; }
+  .card::after{ content:""; position:absolute; bottom:0; right:0; width:26px; height:26px; border-bottom:2px solid var(--green); border-right:2px solid var(--green); opacity:.8; }
+  .card-en{ font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--cyan); display:block; margin-bottom:8px; }
+  h1{ font-family:var(--display); font-size:24px; margin:0 0 4px; }
+  .tool-note{ font-size:12.5px; color:var(--text-faint); margin:10px 0 0; }
+  .tuner-display{ background:#000; border:1px solid var(--line); padding:16px 14px 12px; text-align:center; margin-top:10px; }
+  .tuner-note{ font-family:var(--mono); font-size:56px; line-height:1; color:#39463c; }
+  .tuner-note small{ font-size:22px; }
+  .tuner-note.live{ color:#eaffef; text-shadow:0 0 20px rgba(0,255,65,.4); }
+  .tuner-hz{ font-family:var(--mono); font-size:15px; color:var(--cyan); letter-spacing:.12em; margin-top:8px; min-height:22px; }
+  .tuner-meter{ position:relative; height:26px; margin:16px 6px 4px; border-bottom:2px solid var(--line-bright); }
+  .tuner-meter .tick{ position:absolute; bottom:0; width:1px; height:8px; background:var(--line-bright); }
+  .tuner-meter .tick.center{ height:14px; background:var(--green); box-shadow:0 0 8px var(--green); }
+  .tuner-needle{ position:absolute; bottom:-2px; left:50%; width:3px; height:24px; margin-left:-1.5px; background:var(--amber); box-shadow:0 0 10px var(--amber); opacity:0; transition:left .09s linear, opacity .2s; }
+  .tuner-needle.in-tune{ background:var(--green); box-shadow:0 0 12px var(--green); }
+  .tuner-scale{ display:flex; justify-content:space-between; font-family:var(--mono); font-size:10px; color:var(--text-faint); margin:2px 2px 0; }
+  .tuner-cents{ font-family:var(--mono); font-size:12.5px; color:var(--text-dim); min-height:20px; margin-top:8px; letter-spacing:.08em; }
+  .tuner-cents .ok{ color:var(--green); }
+  .freq-row{ display:flex; align-items:center; gap:10px; margin-top:14px; }
+  .freq-input{ width:110px; flex:none; background:#000; border:1px solid var(--line-bright); color:var(--green); font-family:var(--mono); font-size:17px; padding:10px; text-align:right; min-height:44px; }
+  .freq-input:focus{ outline:2px solid var(--cyan); outline-offset:-1px; }
+  .freq-unit{ font-family:var(--mono); color:var(--text-faint); font-size:13px; }
+  .preset-row{ display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .preset-btn{ background:transparent; border:1px solid var(--line); color:var(--text-dim); font-family:var(--mono); font-size:12px; padding:0 12px; cursor:pointer; letter-spacing:.04em; }
+  .preset-btn:hover{ border-color:var(--green); color:var(--green); }
+  .preset-btn[aria-pressed="true"]{ color:#031007; background:var(--cyan); border-color:var(--cyan); font-weight:700; }
+  .tool-sub{ font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--cyan); margin:22px 0 0; display:flex; align-items:center; gap:10px; }
+  .tool-sub::after{ content:""; flex:1; height:1px; background:var(--line); }
+  .big-btn{ border:1px solid var(--green); background:rgba(0,255,65,.06); color:var(--green); font-family:var(--mono); font-size:15px; letter-spacing:.14em; cursor:pointer; padding:6px 10px; }
+  .big-btn:hover{ background:rgba(0,255,65,.16); }
+  .big-btn:active{ transform:scale(.98); }
+  .mic-btn{ width:100%; margin-top:14px; }
+  .mic-btn.listening{ background:transparent; color:var(--amber); border-color:var(--amber); }
+  .tool-err{ display:none; margin-top:12px; border:1px solid var(--amber); color:#ffe9a8; background:rgba(40,28,0,.55); padding:10px 12px; font-size:12.5px; }
+  .tool-err.show{ display:block; }
+  input[type="range"].neon-range{ -webkit-appearance:none; appearance:none; flex:1; min-width:0; height:6px; background:#0a1f0f; border:1px solid var(--line); outline:none; cursor:pointer; }
+  input[type="range"].neon-range::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:22px; height:30px; background:var(--green); border:1px solid #031007; box-shadow:0 0 12px rgba(0,255,65,.7); cursor:pointer; }
+  input[type="range"].neon-range::-moz-range-thumb{ width:22px; height:30px; border-radius:0; background:var(--green); border:1px solid #031007; box-shadow:0 0 12px rgba(0,255,65,.7); cursor:pointer; }
+  .foot{ font-family:var(--mono); font-size:11px; letter-spacing:.1em; color:var(--text-faint); text-align:center; margin-top:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <span class="card-en">TOOL — HZ TUNING</span>
+    <h1>Hzチューニング</h1>
+
+    <div class="tuner-display" aria-live="polite">
+      <div class="tuner-note" id="tunerNote">--</div>
+      <div class="tuner-hz" id="tunerHz">MIC STANDBY</div>
+      <div class="tuner-meter" aria-hidden="true">
+        <span class="tick" style="left:0%"></span>
+        <span class="tick" style="left:25%"></span>
+        <span class="tick center" style="left:50%"></span>
+        <span class="tick" style="left:75%"></span>
+        <span class="tick" style="left:100%"></span>
+        <div class="tuner-needle" id="tunerNeedle"></div>
+      </div>
+      <div class="tuner-scale" aria-hidden="true"><span>-50¢</span><span>0</span><span>+50¢</span></div>
+      <div class="tuner-cents" id="tunerCents">マイクを開始すると、音程と基準からのズレを表示します</div>
+    </div>
+
+    <button class="big-btn mic-btn" id="micToggle" type="button" aria-pressed="false">◎ マイクで測定する</button>
+    <div class="tool-err" id="micError"></div>
+
+    <div class="tool-sub">REFERENCE TONE — 基準音</div>
+    <div class="freq-row">
+      <input class="freq-input" id="refFreq" type="number" min="30" max="2000" step="0.01" value="440" inputmode="decimal" aria-label="基準音の周波数（Hz）">
+      <span class="freq-unit">Hz</span>
+      <input type="range" class="neon-range" id="refSlider" min="50" max="1000" step="1" value="440" aria-label="基準音の周波数スライダー">
+    </div>
+    <div class="preset-row" id="refPresets" role="group" aria-label="基準音プリセット">
+      <button class="preset-btn" type="button" data-freq="82.41">E2 · 82.41</button>
+      <button class="preset-btn" type="button" data-freq="110">A2 · 110</button>
+      <button class="preset-btn" type="button" data-freq="146.83">D3 · 146.83</button>
+      <button class="preset-btn" type="button" data-freq="196">G3 · 196</button>
+      <button class="preset-btn" type="button" data-freq="246.94">B3 · 246.94</button>
+      <button class="preset-btn" type="button" data-freq="329.63">E4 · 329.63</button>
+      <button class="preset-btn" type="button" data-freq="440" aria-pressed="true">A4 · 440</button>
+    </div>
+    <button class="big-btn mic-btn" id="refToggle" type="button" aria-pressed="false">▶ 基準音を再生</button>
+    <p class="tool-note">基準音はサイン波で鳴り続けます。測定中は基準音を止めてから音を出すと、読み取りが安定します。</p>
+  </div>
+  <div class="foot">NULL//BASE — STANDALONE TOOL / hz-tuning.html</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var sharedCtx = null;
+  function audioCtx(){
+    if (!sharedCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) sharedCtx = new AC();
+    }
+    if (sharedCtx && sharedCtx.state === "suspended") sharedCtx.resume();
+    return sharedCtx;
+  }
+
+  /* ---------- reference tone ---------- */
+  var refFreqInput = document.getElementById("refFreq");
+  var refSlider = document.getElementById("refSlider");
+  var refToggle = document.getElementById("refToggle");
+  var refOsc = null, refGain = null;
+
+  function markPreset(freq){
+    document.querySelectorAll("#refPresets .preset-btn").forEach(function(b){
+      var on = Math.abs(parseFloat(b.getAttribute("data-freq")) - freq) < 0.005;
+      if (on) b.setAttribute("aria-pressed", "true"); else b.removeAttribute("aria-pressed");
+    });
+  }
+  function setRefFreq(freq, fromSlider){
+    freq = Math.min(2000, Math.max(30, freq || 440));
+    refFreqInput.value = Math.round(freq * 100) / 100;
+    if (!fromSlider) refSlider.value = Math.min(1000, Math.max(50, Math.round(freq)));
+    if (refOsc) refOsc.frequency.setTargetAtTime(freq, sharedCtx.currentTime, 0.02);
+    markPreset(freq);
+  }
+  refFreqInput.addEventListener("change", function(){ setRefFreq(parseFloat(refFreqInput.value)); });
+  refSlider.addEventListener("input", function(){ setRefFreq(parseFloat(refSlider.value), true); });
+  document.querySelectorAll("#refPresets .preset-btn").forEach(function(b){
+    b.addEventListener("click", function(){ setRefFreq(parseFloat(b.getAttribute("data-freq"))); });
+  });
+  function startRef(){
+    var ac = audioCtx();
+    if (!ac) return;
+    stopRef();
+    refOsc = ac.createOscillator();
+    refGain = ac.createGain();
+    refOsc.type = "sine";
+    refOsc.frequency.value = parseFloat(refFreqInput.value) || 440;
+    refGain.gain.setValueAtTime(0.0001, ac.currentTime);
+    refGain.gain.exponentialRampToValueAtTime(0.22, ac.currentTime + 0.03);
+    refOsc.connect(refGain); refGain.connect(ac.destination);
+    refOsc.start();
+    refToggle.textContent = "■ 基準音を止める";
+    refToggle.setAttribute("aria-pressed", "true");
+  }
+  function stopRef(){
+    if (!refOsc) return;
+    try{
+      var t = sharedCtx.currentTime;
+      refGain.gain.cancelScheduledValues(t);
+      refGain.gain.setTargetAtTime(0.0001, t, 0.03);
+      refOsc.stop(t + 0.15);
+    }catch(e){}
+    refOsc = null; refGain = null;
+    refToggle.textContent = "▶ 基準音を再生";
+    refToggle.setAttribute("aria-pressed", "false");
+  }
+  refToggle.addEventListener("click", function(){ refOsc ? stopRef() : startRef(); });
+
+  /* ---------- mic pitch detection ---------- */
+  var micToggle = document.getElementById("micToggle");
+  var micError = document.getElementById("micError");
+  var tunerNote = document.getElementById("tunerNote");
+  var tunerHz = document.getElementById("tunerHz");
+  var tunerCents = document.getElementById("tunerCents");
+  var tunerNeedle = document.getElementById("tunerNeedle");
+  var mic = { on: false, stream: null, analyser: null, raf: null, buf: null, smooth: 0 };
+
+  var NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  function freqToNote(freq){
+    var midi = 69 + 12 * Math.log2(freq / 440);
+    var rounded = Math.round(midi);
+    var cents = Math.round((midi - rounded) * 100);
+    var name = NOTE_NAMES[((rounded % 12) + 12) % 12];
+    var octave = Math.floor(rounded / 12) - 1;
+    return { label: name, octave: octave, cents: cents };
+  }
+  function autoCorrelate(buf, sampleRate){
+    var SIZE = buf.length;
+    var rms = 0;
+    for (var i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / SIZE);
+    if (rms < 0.012) return -1;
+    var r1 = 0, r2 = SIZE - 1, th = 0.2;
+    for (var a = 0; a < SIZE / 2; a++){ if (Math.abs(buf[a]) < th){ r1 = a; break; } }
+    for (var b = 1; b < SIZE / 2; b++){ if (Math.abs(buf[SIZE - b]) < th){ r2 = SIZE - b; break; } }
+    var sliced = buf.slice(r1, r2);
+    var n = sliced.length;
+    if (n < 32) return -1;
+    var corr = new Array(n).fill(0);
+    for (var lag = 0; lag < n; lag++){
+      for (var j = 0; j < n - lag; j++) corr[lag] += sliced[j] * sliced[j + lag];
+    }
+    var d = 0;
+    while (d < n - 1 && corr[d] > corr[d + 1]) d++;
+    var maxVal = -1, maxPos = -1;
+    for (var k = d; k < n; k++){ if (corr[k] > maxVal){ maxVal = corr[k]; maxPos = k; } }
+    if (maxPos <= 0) return -1;
+    var shift = 0;
+    if (maxPos > 0 && maxPos < n - 1){
+      var x1 = corr[maxPos - 1], x2 = corr[maxPos], x3 = corr[maxPos + 1];
+      var denom = x1 + x3 - 2 * x2;
+      if (denom !== 0) shift = 0.5 * (x1 - x3) / denom;
+    }
+    return sampleRate / (maxPos + shift);
+  }
+  function tunerDraw(){
+    if (!mic.on) return;
+    mic.analyser.getFloatTimeDomainData(mic.buf);
+    var freq = autoCorrelate(mic.buf, sharedCtx.sampleRate);
+    if (freq > 0 && freq >= 30 && freq <= 2000){
+      mic.smooth = mic.smooth ? mic.smooth * 0.55 + freq * 0.45 : freq;
+      var f = mic.smooth;
+      var note = freqToNote(f);
+      tunerNote.innerHTML = note.label + "<small>" + note.octave + "</small>";
+      tunerNote.classList.add("live");
+      tunerHz.textContent = f.toFixed(1) + " Hz";
+      var cents = note.cents;
+      tunerNeedle.style.opacity = "1";
+      tunerNeedle.style.left = (50 + Math.max(-50, Math.min(50, cents))) + "%";
+      var inTune = Math.abs(cents) <= 5;
+      tunerNeedle.classList.toggle("in-tune", inTune);
+      if (inTune){
+        tunerCents.innerHTML = "<span class='ok'>±" + Math.abs(cents) + "¢ — 合っています</span>";
+      } else {
+        tunerCents.textContent = (cents > 0 ? "+" : "") + cents + "¢ — " + (cents > 0 ? "高めです（♯）" : "低めです（♭）");
+      }
+    } else {
+      tunerNote.textContent = "--";
+      tunerNote.classList.remove("live");
+      tunerHz.textContent = "LISTENING… 音が検出できません";
+      tunerNeedle.style.opacity = "0";
+      tunerCents.textContent = "楽器や声をマイクに近づけて、単音を鳴らしてください";
+    }
+    mic.raf = requestAnimationFrame(tunerDraw);
+  }
+  function startMic(){
+    micError.classList.remove("show");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      micError.textContent = "このブラウザ／環境ではマイク入力が使えません（HTTPS環境が必要です）。";
+      micError.classList.add("show");
+      return;
+    }
+    var ac = audioCtx();
+    if (!ac) return;
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+      .then(function(stream){
+        mic.stream = stream;
+        var src = ac.createMediaStreamSource(stream);
+        mic.analyser = ac.createAnalyser();
+        mic.analyser.fftSize = 2048;
+        mic.buf = new Float32Array(mic.analyser.fftSize);
+        src.connect(mic.analyser);
+        mic.on = true; mic.smooth = 0;
+        micToggle.textContent = "■ 測定を止める";
+        micToggle.setAttribute("aria-pressed", "true");
+        micToggle.classList.add("listening");
+        tunerHz.textContent = "LISTENING…";
+        tunerDraw();
+      })
+      .catch(function(){
+        micError.textContent = "マイクの使用が許可されませんでした。ブラウザのマイク許可を確認してください。";
+        micError.classList.add("show");
+      });
+  }
+  function stopMic(){
+    if (!mic.on && !mic.stream) return;
+    mic.on = false;
+    if (mic.raf) cancelAnimationFrame(mic.raf);
+    if (mic.stream){ mic.stream.getTracks().forEach(function(t){ t.stop(); }); mic.stream = null; }
+    micToggle.textContent = "◎ マイクで測定する";
+    micToggle.setAttribute("aria-pressed", "false");
+    micToggle.classList.remove("listening");
+    tunerNote.textContent = "--";
+    tunerNote.classList.remove("live");
+    tunerHz.textContent = "MIC STANDBY";
+    tunerNeedle.style.opacity = "0";
+    tunerCents.textContent = "マイクを開始すると、音程と基準からのズレを表示します";
+  }
+  micToggle.addEventListener("click", function(){ mic.on ? stopMic() : startMic(); });
+})();
+</script>
+</body>
+</html>

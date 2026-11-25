@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<title>メトロノーム — NULL//BASE TOOL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#010301; --panel:rgba(3,18,7,.9); --line:#123d1f; --line-bright:#1f7a3a;
+    --green:#00ff41; --green-dim:#00c853; --cyan:#00e5ff; --amber:#ffb300;
+    --text:#d6ffe0; --text-dim:#8fbf9a; --text-faint:#55765e;
+    --mono:'Share Tech Mono', ui-monospace, monospace;
+    --sans:'Noto Sans JP', system-ui, sans-serif;
+    --display:'Zen Kaku Gothic New','Noto Sans JP',sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.7; min-height:100vh; padding:28px 16px 48px; }
+  button{ min-height:44px; }
+  .wrap{ max-width:560px; margin:0 auto; }
+  .card{ background:var(--panel); border:1px solid var(--line); padding:24px 22px; position:relative; }
+  .card::before{ content:""; position:absolute; top:0; left:0; width:26px; height:26px; border-top:2px solid var(--green); border-left:2px solid var(--green); opacity:.8; }
+  .card::after{ content:""; position:absolute; bottom:0; right:0; width:26px; height:26px; border-bottom:2px solid var(--green); border-right:2px solid var(--green); opacity:.8; }
+  .card-en{ font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--cyan); display:block; margin-bottom:8px; }
+  h1{ font-family:var(--display); font-size:24px; margin:0 0 4px; }
+  .metro-display{ text-align:center; padding:10px 0 4px; }
+  .metro-bpm{ font-family:var(--mono); font-size:76px; line-height:1; color:#eaffef; text-shadow:0 0 22px rgba(0,255,65,.45); }
+  .metro-bpm small{ font-size:15px; letter-spacing:.3em; color:var(--green); text-shadow:none; margin-left:8px; }
+  .metro-tempo-name{ font-family:var(--mono); font-size:12px; letter-spacing:.24em; color:var(--cyan); margin-top:6px; min-height:18px; }
+  .beat-dots{ display:flex; justify-content:center; gap:12px; margin:18px 0 6px; min-height:20px; }
+  .beat-dot{ width:18px; height:18px; border-radius:50%; border:1px solid var(--line-bright); background:rgba(0,255,65,.05); transition:background .05s, box-shadow .05s, transform .05s; }
+  .beat-dot.on{ background:var(--green); box-shadow:0 0 16px var(--green); transform:scale(1.25); }
+  .beat-dot.on.accent{ background:var(--cyan); box-shadow:0 0 18px var(--cyan); }
+  .metro-row{ display:flex; align-items:center; gap:10px; margin-top:16px; }
+  .metro-row label{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:var(--text-faint); flex:none; }
+  .step-btn{ flex:none; width:52px; background:#000; border:1px solid var(--line-bright); color:var(--green); font-family:var(--mono); font-size:22px; cursor:pointer; line-height:1; }
+  .step-btn:hover{ background:var(--green); color:#031007; }
+  .step-btn:active{ transform:scale(.96); }
+  input[type="range"].neon-range{ -webkit-appearance:none; appearance:none; flex:1; min-width:0; height:6px; background:#0a1f0f; border:1px solid var(--line); outline:none; cursor:pointer; }
+  input[type="range"].neon-range::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:22px; height:30px; background:var(--green); border:1px solid #031007; box-shadow:0 0 12px rgba(0,255,65,.7); cursor:pointer; }
+  input[type="range"].neon-range::-moz-range-thumb{ width:22px; height:30px; border-radius:0; background:var(--green); border:1px solid #031007; box-shadow:0 0 12px rgba(0,255,65,.7); cursor:pointer; }
+  .sig-group{ display:flex; gap:6px; flex-wrap:wrap; }
+  .sig-btn{ flex:1 1 0; min-width:56px; background:transparent; border:1px solid var(--line); color:var(--text-dim); font-family:var(--mono); font-size:13px; cursor:pointer; letter-spacing:.05em; }
+  .sig-btn[aria-pressed="true"]{ color:#031007; background:var(--green); border-color:var(--green); font-weight:700; }
+  .metro-actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; }
+  .big-btn{ border:1px solid var(--green); background:rgba(0,255,65,.06); color:var(--green); font-family:var(--mono); font-size:15px; letter-spacing:.14em; cursor:pointer; padding:6px 10px; }
+  .big-btn:hover{ background:rgba(0,255,65,.16); }
+  .big-btn.primary{ background:var(--green); color:#031007; font-weight:700; }
+  .big-btn.primary.playing{ background:transparent; color:var(--amber); border-color:var(--amber); }
+  .big-btn:active{ transform:scale(.98); }
+  .metro-status{ font-family:var(--mono); font-size:11.5px; color:var(--text-faint); letter-spacing:.08em; margin-top:12px; text-align:center; min-height:18px; }
+  .metro-status .run{ color:var(--green); }
+  .foot{ font-family:var(--mono); font-size:11px; letter-spacing:.1em; color:var(--text-faint); text-align:center; margin-top:18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <span class="card-en">TOOL — METRONOME</span>
+    <h1>メトロノーム</h1>
+
+    <div class="metro-display">
+      <div class="metro-bpm"><span id="bpmValue">120</span><small>BPM</small></div>
+      <div class="metro-tempo-name" id="tempoName">ALLEGRO</div>
+      <div class="beat-dots" id="beatDots" aria-hidden="true"></div>
+    </div>
+
+    <div class="metro-row">
+      <button class="step-btn" id="bpmDown" type="button" aria-label="BPMを1下げる">−</button>
+      <input type="range" class="neon-range" id="bpmSlider" min="30" max="240" step="1" value="120" aria-label="BPMスライダー">
+      <button class="step-btn" id="bpmUp" type="button" aria-label="BPMを1上げる">＋</button>
+    </div>
+
+    <div class="metro-row">
+      <label for="sigGroup">拍子</label>
+      <div class="sig-group" id="sigGroup" role="group" aria-label="拍子の選択">
+        <button class="sig-btn" type="button" data-beats="2" aria-pressed="false">2/4</button>
+        <button class="sig-btn" type="button" data-beats="3" aria-pressed="false">3/4</button>
+        <button class="sig-btn" type="button" data-beats="4" aria-pressed="true">4/4</button>
+        <button class="sig-btn" type="button" data-beats="6" aria-pressed="false">6/8</button>
+      </div>
+    </div>
+
+    <div class="metro-actions">
+      <button class="big-btn" id="tapBtn" type="button">TAP TEMPO</button>
+      <button class="big-btn primary" id="metroToggle" type="button" aria-pressed="false">▶ START</button>
+    </div>
+    <div class="metro-status" id="metroStatus">READY — 30〜240 BPM / 先頭の拍は高い音で鳴ります</div>
+  </div>
+  <div class="foot">NULL//BASE — STANDALONE TOOL / metronome.html</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var sharedCtx = null;
+  function audioCtx(){
+    if (!sharedCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) sharedCtx = new AC();
+    }
+    if (sharedCtx && sharedCtx.state === "suspended") sharedCtx.resume();
+    return sharedCtx;
+  }
+
+  var bpmValueEl = document.getElementById("bpmValue");
+  var bpmSlider = document.getElementById("bpmSlider");
+  var tempoNameEl = document.getElementById("tempoName");
+  var beatDotsEl = document.getElementById("beatDots");
+  var metroStatus = document.getElementById("metroStatus");
+  var metroToggle = document.getElementById("metroToggle");
+  var metro = { bpm: 120, beats: 4, playing: false, beat: 0, nextTime: 0, timer: null, queue: [] };
+
+  function tempoName(bpm){
+    if (bpm < 60) return "LENTO";
+    if (bpm < 76) return "ADAGIO";
+    if (bpm < 100) return "ANDANTE";
+    if (bpm < 120) return "MODERATO";
+    if (bpm < 156) return "ALLEGRO";
+    if (bpm < 200) return "VIVACE";
+    return "PRESTO";
+  }
+  function renderDots(){
+    beatDotsEl.innerHTML = "";
+    for (var i = 0; i < metro.beats; i++){
+      var d = document.createElement("span");
+      d.className = "beat-dot";
+      beatDotsEl.appendChild(d);
+    }
+  }
+  function setBpm(v){
+    v = Math.round(Math.min(240, Math.max(30, v || 120)));
+    metro.bpm = v;
+    bpmValueEl.textContent = v;
+    bpmSlider.value = v;
+    tempoNameEl.textContent = tempoName(v);
+  }
+  bpmSlider.addEventListener("input", function(){ setBpm(parseInt(bpmSlider.value, 10)); });
+  document.getElementById("bpmDown").addEventListener("click", function(){ setBpm(metro.bpm - 1); });
+  document.getElementById("bpmUp").addEventListener("click", function(){ setBpm(metro.bpm + 1); });
+
+  document.querySelectorAll("#sigGroup .sig-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll("#sigGroup .sig-btn").forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+      btn.setAttribute("aria-pressed", "true");
+      metro.beats = parseInt(btn.getAttribute("data-beats"), 10);
+      metro.beat = 0;
+      renderDots();
+    });
+  });
+
+  var tapTimes = [];
+  document.getElementById("tapBtn").addEventListener("click", function(){
+    var now = performance.now();
+    if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2000) tapTimes = [];
+    tapTimes.push(now);
+    if (tapTimes.length > 5) tapTimes.shift();
+    if (tapTimes.length >= 2){
+      var sum = 0;
+      for (var i = 1; i < tapTimes.length; i++) sum += tapTimes[i] - tapTimes[i - 1];
+      setBpm(60000 / (sum / (tapTimes.length - 1)));
+      metroStatus.innerHTML = "TAP TEMPO — <span class='run'>" + metro.bpm + " BPM</span> を検出";
+    } else {
+      metroStatus.textContent = "TAP TEMPO — もう一度タップすると計測します";
+    }
+  });
+
+  function playClick(time, accent){
+    var ac = sharedCtx;
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+    osc.type = "square";
+    osc.frequency.value = accent ? 1568 : 1046;
+    gain.gain.setValueAtTime(accent ? 0.5 : 0.34, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.055);
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.start(time); osc.stop(time + 0.06);
+  }
+  function metroScheduler(){
+    var ac = sharedCtx;
+    while (metro.nextTime < ac.currentTime + 0.12){
+      var beat = metro.beat;
+      playClick(metro.nextTime, beat === 0);
+      metro.queue.push({ beat: beat, time: metro.nextTime });
+      metro.nextTime += 60 / metro.bpm;
+      metro.beat = (metro.beat + 1) % metro.beats;
+    }
+  }
+  function metroDraw(){
+    if (!metro.playing) return;
+    var now = sharedCtx.currentTime;
+    while (metro.queue.length && metro.queue[0].time <= now){
+      var item = metro.queue.shift();
+      var dots = beatDotsEl.children;
+      for (var i = 0; i < dots.length; i++) dots[i].className = "beat-dot";
+      if (dots[item.beat]){
+        dots[item.beat].className = "beat-dot on" + (item.beat === 0 ? " accent" : "");
+      }
+    }
+    requestAnimationFrame(metroDraw);
+  }
+  function startMetro(){
+    var ac = audioCtx();
+    if (!ac){ metroStatus.textContent = "このブラウザでは Web Audio が使えません"; return; }
+    metro.playing = true;
+    metro.beat = 0; metro.queue = [];
+    metro.nextTime = ac.currentTime + 0.06;
+    metro.timer = setInterval(metroScheduler, 25);
+    metroScheduler();
+    requestAnimationFrame(metroDraw);
+    metroToggle.textContent = "■ STOP";
+    metroToggle.setAttribute("aria-pressed", "true");
+    metroToggle.classList.add("playing");
+    metroStatus.innerHTML = "<span class='run'>● PLAYING</span> — " + metro.bpm + " BPM / " + metro.beats + "拍子";
+  }
+  function stopMetro(){
+    if (!metro.playing) return;
+    metro.playing = false;
+    clearInterval(metro.timer); metro.timer = null; metro.queue = [];
+    var dots = beatDotsEl.children;
+    for (var i = 0; i < dots.length; i++) dots[i].className = "beat-dot";
+    metroToggle.textContent = "▶ START";
+    metroToggle.setAttribute("aria-pressed", "false");
+    metroToggle.classList.remove("playing");
+    metroStatus.textContent = "STOPPED — " + metro.bpm + " BPM";
+  }
+  metroToggle.addEventListener("click", function(){ metro.playing ? stopMetro() : startMetro(); });
+  renderDots(); setBpm(120);
+})();
+</script>
+</body>
+</html>
