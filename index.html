@@ -192,6 +192,11 @@
   .panel-head .ph-en{ font-family:var(--mono); font-size:11px; letter-spacing:.22em; color:var(--cyan); display:block; margin-bottom:6px; }
   .panel-desc{ color:var(--text-dim); font-size:14px; max-width:700px; margin:8px 0 0; }
 
+
+  .shelf-status{ font-family:var(--mono); font-size:13px; color:var(--text-dim); border:1px solid var(--line); padding:10px 12px; margin:0 0 12px; background:rgba(0,255,65,.03); }
+  .shelf-status b{ color:var(--green); }
+  .shelf-search{ width:100%; box-sizing:border-box; background:#010301; color:var(--text); border:1px solid var(--line-bright); font-family:var(--mono); font-size:14px; padding:12px; margin:0 0 16px; min-height:44px; }
+  .shelf-search::placeholder{ color:var(--text-faint); }
   .toolbar{
     display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
     border:1px solid var(--line); background:rgba(0,0,0,.5); padding:10px 12px; margin-top:18px;
@@ -686,13 +691,8 @@
       </div>
     </div>
 
-    <div class="empty-hero">
-      <div class="lock" aria-hidden="true">▣</div>
-      <div class="eh-en">FIRST ITEM STORED — VAULT ACTIVE</div>
-      <h3>最初の1本が、棚に収まりました</h3>
-      <p>ファイルマネージャー v1.22 と APK抽出 v1.10 を収納済みです。下の棚のカードから、そのままダウンロードできます。</p>
-      <div class="eh-code">&gt; status: stored // items: 2 // latest: apk-extractor-1.10.apk</div>
-    </div>
+    <div class="shelf-status">STATUS: <b data-count-for="apk">2</b> stored // TOTAL: <b>約799 KB</b> // UPDATED: <b>2026-11-27</b></div>
+    <input type="search" class="shelf-search" data-search-target="apkShelf" placeholder="SEARCH — 名前 / ファイル名" aria-label="アプリを検索">
 
     <div class="shelf-label">SHELF — アプリを並べる棚（2本収納済み）</div>
     <!-- ▼ 収納されたアプリのカードが並びます（1アプリ＝1カード） ▼ -->
@@ -765,13 +765,8 @@
       </div>
     </div>
 
-    <div class="empty-hero">
-      <div class="lock" aria-hidden="true">⌁</div>
-      <div class="eh-en">FIRST SCRIPT STORED — LAB ACTIVE</div>
-      <h3>最初の1本が、棚に収まりました</h3>
-      <p>Kairi / 移動平均乖離率 #44（ハイブリッド版）を収納済みです。下のカードから、コードのコピーとダウンロードができます。</p>
-      <div class="eh-code">&gt; status: stored // scripts: 1 // latest: kairi-44.pine</div>
-    </div>
+    <div class="shelf-status">STATUS: <b data-count-for="pine">1</b> stored // LATEST: <b>kairi-44.pine</b> // UPDATED: <b>2026-11-25</b></div>
+    <input type="search" class="shelf-search" data-search-target="pineShelf" placeholder="SEARCH — 名前 / ファイル名" aria-label="インジケーターを検索">
 
     <div class="shelf-label">ITEM 01 — 登録済みインジケーター</div>
     <!-- ▼ 実物1件目：Kairi / 移動平均乖離率 #44（ハイブリッド版） ▼ -->
@@ -1490,6 +1485,21 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
   document.getElementById("pineCount").textContent = pineN;
   document.querySelectorAll("[data-count-for='apk']").forEach(function(el){ el.textContent = apkN; });
   document.querySelectorAll("[data-count-for='pine']").forEach(function(el){ el.textContent = pineN; });
+
+
+  /* ---------- SHELF SEARCH ---------- */
+  document.querySelectorAll(".shelf-search").forEach(function(input){
+    input.addEventListener("input", function(){
+      var q = input.value.trim().toLowerCase();
+      var shelf = document.getElementById(input.getAttribute("data-search-target"));
+      if (!shelf) return;
+      shelf.querySelectorAll(":scope > *").forEach(function(el){
+        if (el.classList.contains("slot")) { el.style.display = q ? "none" : ""; return; }
+        var hay = (el.textContent || "").toLowerCase();
+        el.style.display = (!q || hay.indexOf(q) !== -1) ? "" : "none";
+      });
+    });
+  });
 
   /* ---------- DOWNLOAD COUNTS (GitHub Releases API; stays "—" until fetched) ---------- */
   (function(){
