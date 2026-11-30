@@ -614,6 +614,7 @@
 .pine-acc-btn{ display:flex; width:100%; justify-content:space-between; align-items:center; padding:10px 12px; margin:10px 0 0; border:1px solid #2f6b4a; border-radius:8px; background:#0c1a12; color:#c9f5d8; font:inherit; font-weight:700; cursor:pointer; text-align:left; }
 .pine-acc-btn .acc-arrow{ transition:transform .15s; }
 .pine-acc-btn[aria-expanded="true"] .acc-arrow{ transform:rotate(180deg); }
+.pine-charts .carousel[hidden]{ display:none; }
 /* ---- Download password dialog ---- */
 .dl-pass-guide{ color:#9fd8b4; font-size:13px; }
 .dl-pass-input{ width:100%; padding:10px 12px; border-radius:8px; border:1px solid #2f6b4a; background:#04140a; color:#eafff1; font:inherit; margin:8px 0; box-sizing:border-box; }
@@ -858,7 +859,8 @@
       <p class="pine-lead">移動平均乖離率（Kairi）を描くインジケーター。「離れすぎ」の判定を、パーセンタイル適応とATR換算の2方式で切り替えるハイブリッド版。</p>
 
       <div class="pine-sec pine-charts">
-        <div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="Kairi 44 チャート表示例">
+  <button type="button" class="pine-acc-btn" aria-expanded="false"><span>チャート表示例</span><span class="acc-arrow">▾</span></button>
+        <div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="Kairi 44 チャート表示例" hidden>
           <div class="carousel-viewport">
             <div class="carousel-track">
               <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="1 / 6">
@@ -2180,6 +2182,17 @@ if (dlBtn){
   window.__neonToolsStop = function(){ stopMetro(); stopRef(); stopMic(); };
 
   /* ---------- HOW-TO POPUP (dialog) ---------- */
+/* ---------- Indicator accordion (charts) ---------- */
+(function(){
+  document.querySelectorAll(".pine-acc-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var body = btn.nextElementSibling;
+      var open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+      if (body) body.hidden = open;
+    });
+  });
+})();
 /* ---------- TRADE hub: branch switching (Pine Script / MT5) ---------- */
 (function(){
   var btns = document.querySelectorAll(".trade-branch-btn");
