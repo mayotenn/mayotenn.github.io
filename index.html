@@ -460,7 +460,19 @@
     .panel.list-view .app-card .dl-btn{ max-width:128px; font-size:10.5px; }
   }
 
-  /* ===== TOOLS PANEL ===== */
+  /* LIST VIEW (app cards): keep the readable single-column card layout.
+   The 3-column grid above squeezed the middle column to ~0 on narrow
+   screens, because its auto column is sized by the wide download row. */
+.panel.list-view .app-card{
+  display:flex; flex-direction:column; gap:10px; min-height:84px; padding:14px 16px;
+}
+.panel.list-view .app-top{ display:flex; }
+.panel.list-view .app-card p{ display:block; overflow:visible; font-size:13px; }
+.panel.list-view .app-meta{ display:grid; gap:3px; border-top:1px dashed var(--line); padding-top:10px; }
+.panel.list-view .app-ver{ margin-left:auto; }
+.panel.list-view .app-card .dl-btn{ max-width:none; margin-top:0; }
+
+/* ===== TOOLS PANEL ===== */
   .tool-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
   @media (max-width:820px){ .tool-grid{ grid-template-columns:1fr; } }
   .tool-card h3{ font-family:var(--display); font-size:21px; }
