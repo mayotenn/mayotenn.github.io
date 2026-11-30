@@ -2058,10 +2058,17 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
   window.__neonToolsStop = function(){ stopMetro(); stopRef(); stopMic(); };
 
   /* ---------- HOW-TO POPUP (dialog) ---------- */
+function lockPageScroll(lock){
+  document.documentElement.style.overflow = lock ? "hidden" : "";
+  document.body.style.overflow = lock ? "hidden" : "";
+}
 document.querySelectorAll("[data-howto]").forEach(function(btn){
   btn.addEventListener("click", function(){
     var dlg = document.getElementById(btn.getAttribute("data-howto"));
-    if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+    if (dlg && typeof dlg.showModal === "function"){
+      dlg.showModal();
+      lockPageScroll(true);
+    }
   });
 });
 document.querySelectorAll(".howto-dialog").forEach(function(dlg){
@@ -2071,6 +2078,7 @@ document.querySelectorAll(".howto-dialog").forEach(function(dlg){
   dlg.querySelectorAll("[data-close]").forEach(function(b){
     b.addEventListener("click", function(){ dlg.close(); });
   });
+  dlg.addEventListener("close", function(){ lockPageScroll(false); });
 });
 
 /* ---------- EASTER EGG: click title 5 times ---------- */
