@@ -835,7 +835,7 @@
       <div class="pine-tabbar" role="group" aria-label="Kairi 44 の詳細タブ">
         <button class="pine-tab-btn" type="button" data-ptab="guide" aria-expanded="false" aria-controls="kairi-panel-guide"><span class="pt-en">GUIDE</span>使い方</button>
         <button class="pine-tab-btn" type="button" data-ptab="settings" aria-expanded="false" aria-controls="kairi-panel-settings"><span class="pt-en">SETTINGS</span>設定</button>
-        <button class="pine-tab-btn" type="button" data-ptab="code" aria-expanded="false" aria-controls="kairi-panel-code"><span class="pt-en">CODE</span>コード</button>
+        <button class="pine-tab-btn" type="button" data-ptab="code" aria-expanded="false" aria-controls="kairi-panel-code"><span class="pt-en">CODE 🔒</span>コード</button>
         <span class="dl-count pine-tab-count">DOWNLOADS: <b data-dl-count="kairi-44.pine">—</b></span>
       </div>
 
@@ -884,135 +884,19 @@
         <span class="pine-sec-label">CODE — コード本体</span>
         <div class="code-window">
           <div class="cw-head"><span>CODE — kairi-44.pine</span><span>PINE SCRIPT v6</span></div>
-          <pre id="kairiCode">//@version=6
-// Kairi / 移動平均乖離率 #44 (ハイブリッド版)
-// 式: (終値 - 移動平均) / 移動平均 * 100 (%)
-// 本家 Kairi Relative Index (KRI) と同じ計算。
-// ハイブリッド判定: 「離れすぎ」の判定方式を設定のスイッチで切り替える。
-//  - パーセンタイル適応: そのチャート自身の過去N本の乖離率の分布からラインを決める。
-//    上側は 90パーセンタイル=離れすぎ / 98パーセンタイル=極端、下側は 10 / 2 で対称に取る。
-//    どのペア・時間足でも「上位10%級 / 2%級」で頻度が揃う。
-//  - ATR換算: 乖離幅を ATR(前バー) で割って測る。離れすぎ=1.5ATR / 極端=2.5ATR が初期値。
-//    描画ラインは % に換算して表示するので、ペインの読み方は両モードで同じ。
-// 構成: 1本。ホームはペイン(乖離率曲線)、価格側の移動平均だけ force_overlay=true でメイン表示。
-// 貼り付け崩れ対策: if / for を使わず、三項演算子 + 組み込み関数のみ。
-// 2026-11-24修正: backNormal の ta.crossover を or 内で直接呼ばない形に変更済み (変数化)。
-// 2026-11-24夜修正: シグナルマーカーを location.top/bottom (ペイン端固定) から location.absolute
-// (乖離率の値の位置) に変更し、チャートと一緒に動くようにした。「離れすぎ」文字も削除 (矢印のみ)。
-indicator("Kairi / 移動平均乖離率 #44", shorttitle="Kairi #44", overlay=false)
-
-// ── Inputs: 移動平均 ──
-maType   = input.string("SMA", "移動平均の種類", options=["SMA", "EMA", "WMA", "HMA"], group="移動平均")
-maLen    = input.int(20, "移動平均の期間", minval=2, maxval=200, group="移動平均")
-src      = input.source(close, "価格ソース", group="移動平均")
-showMA   = input.bool(true, "価格チャートに移動平均を表示", group="表示")
-showPriceBands = input.bool(false, "メインチャートに帯を表示 (BB風)", group="表示",
-     tooltip="判定ラインの%を価格に換算した上下バンド (MA×(1±ライン%)) を価格チャート側に出す。初期値はオフ")
-sigGapPct = input.float(15.0, "矢印のずらし量 (極端ライン幅の%)", minval=0.0, maxval=50.0, step=1.0, group="表示",
-     tooltip="シグナル矢印を曲線から離す量。極端ライン同士の幅に対する割合")
-     
-// ── Inputs: 判定モード切替 ──
-mode     = input.string("パーセンタイル適応", "判定モード", options=["パーセンタイル適応", "ATR換算"], group="判定モード",
-     tooltip="離れすぎ判定の方式。パーセンタイル適応=過去分布から自動決定 / ATR換算=乖離幅をATRで割って判定")
-
-// ── Inputs: パーセンタイル適応 ──
-lookback = input.int(3000, "参照する過去の本数", minval=200, maxval=5000, group="パーセンタイル適応")
-pct1     = input.float(97.0, "離れすぎパーセンタイル", minval=50.0, maxval=99.9, step=0.5, group="パーセンタイル適応",
-     tooltip="上側はこの値、下側は 100-この値 のパーセンタイルが離れすぎラインになる")
-pct2     = input.float(99.5, "極端パーセンタイル", minval=50.0, maxval=99.9, step=0.5, group="パーセンタイル適応")
-
-// ── Inputs: ATR換算 ──
-atrLen   = input.int(14, "ATRの期間", minval=2, maxval=100, group="ATR換算")
-atr1     = input.float(2.5, "離れすぎ (ATR倍)", minval=0.1, step=0.1, group="ATR換算")
-atr2     = input.float(3.5, "極端 (ATR倍)", minval=0.2, step=0.1, group="ATR換算")
-
-// ── Calculation ──
-ma = maType == "EMA" ? ta.ema(src, maLen) : maType == "WMA" ? ta.wma(src, maLen) : maType == "HMA" ? ta.hma(src, maLen) : ta.sma(src, maLen)
-maSafe = nz(ma, src)
-kairi = maSafe != 0 ? (src - maSafe) / maSafe * 100 : na
-
-// ATRは前バーの値を使う (今のバーの値動きに引っ張られないため)
-atrRaw = ta.atr(atrLen)
-atrPrev = nz(atrRaw[1], nz(atrRaw, 0.0))
-devATR = atrPrev &gt; 0 ? (src - maSafe) / atrPrev : na
-
-// パーセンタイル適応のライン (%)
-pctUp1 = ta.percentile_linear_interpolation(kairi, lookback, pct1)
-pctUp2 = ta.percentile_linear_interpolation(kairi, lookback, pct2)
-pctDn1 = ta.percentile_linear_interpolation(kairi, lookback, 100.0 - pct1)
-pctDn2 = ta.percentile_linear_interpolation(kairi, lookback, 100.0 - pct2)
-
-// ATR換算のライン (%に換算: ライン% = ATR倍 × ATR ÷ MA × 100)
-atrPct1 = maSafe != 0 and atrPrev &gt; 0 ? atr1 * atrPrev / maSafe * 100 : na
-atrPct2 = maSafe != 0 and atrPrev &gt; 0 ? atr2 * atrPrev / maSafe * 100 : na
-
-// モードでラインを切り替え (ペインには常に%で描く)
-usePct = mode == "パーセンタイル適応"
-lineUp1 = usePct ? pctUp1 : atrPct1
-lineUp2 = usePct ? pctUp2 : atrPct2
-lineDn1 = usePct ? pctDn1 : (na(atrPct1) ? na : -atrPct1)
-lineDn2 = usePct ? pctDn2 : (na(atrPct2) ? na : -atrPct2)
-
-// 段階判定: 2=極端(上) / 1=離れすぎ(上) / 0=通常 / -1=離れすぎ(下) / -2=極端(下)
-lvl = kairi &gt;= lineUp2 ? 2 : kairi &lt;= lineDn2 ? -2 : kairi &gt;= lineUp1 ? 1 : kairi &lt;= lineDn1 ? -1 : 0
-
-// ── Plots: ペイン側 ──
-kairiColor = lvl == 2 ? color.new(color.green, 0) : lvl == -2 ? color.new(color.red, 0) : lvl == 1 ? color.new(color.teal, 0) : lvl == -1 ? color.new(color.orange, 0) : color.new(color.gray, 0)
-plot(kairi, title="Kairi (%)", color=kairiColor, linewidth=2)
-hline(0.0, "0ライン", color=color.new(color.gray, 0))
-plot(lineUp1, title="離れすぎ +", color=color.new(color.teal, 0), linewidth=1)
-plot(lineDn1, title="離れすぎ -", color=color.new(color.orange, 0), linewidth=1)
-plot(lineUp2, title="極端 +", color=color.new(color.green, 0), linewidth=1)
-plot(lineDn2, title="極端 -", color=color.new(color.red, 0), linewidth=1)
-bgcolor(lvl &gt;= 1 ? color.new(color.green, 90) : na)
-bgcolor(lvl &lt;= -1 ? color.new(color.red, 90) : na)
-
-// 補助値 (データウィンドウで確認用、描画はしない)
-plot(devATR, title="乖離 (ATR換算)", display=display.none)
-plot(ta.percentrank(kairi, lookback), title="乖離率の順位 (%)", display=display.none)
-
-// ── Plot: 価格側 (force_overlay) ──
-maColor = lvl &gt;= 1 ? color.new(color.green, 0) : lvl &lt;= -1 ? color.new(color.red, 0) : color.new(color.gray, 0)
-plot(showMA ? maSafe : na, title="MA (価格側)", color=maColor, linewidth=2, force_overlay=true)
-// ── Plot: 価格側の帯 (BB風、force_overlay、設定でオンオフ・初期値オフ) ──
-// 判定ラインの%を価格に換算: バンド価格 = MA × (1 + ライン% / 100)
-pbUp1 = maSafe * (1 + lineUp1 / 100)
-pbDn1 = maSafe * (1 + lineDn1 / 100)
-pbUp2 = maSafe * (1 + lineUp2 / 100)
-pbDn2 = maSafe * (1 + lineDn2 / 100)
-pPbUp1 = plot(showPriceBands ? pbUp1 : na, title="帯 離れすぎ +", color=color.new(color.teal, 0), linewidth=1, force_overlay=true)
-pPbDn1 = plot(showPriceBands ? pbDn1 : na, title="帯 離れすぎ -", color=color.new(color.orange, 0), linewidth=1, force_overlay=true)
-pPbUp2 = plot(showPriceBands ? pbUp2 : na, title="帯 極端 +", color=color.new(color.green, 0), linewidth=1, force_overlay=true)
-pPbDn2 = plot(showPriceBands ? pbDn2 : na, title="帯 極端 -", color=color.new(color.red, 0), linewidth=1, force_overlay=true)
-fill(pPbUp2, pPbDn2, color=color.new(color.gray, 93), title="帯 極端の内側")
-fill(pPbUp1, pPbDn1, color=color.new(color.teal, 92), title="帯 離れすぎの内側")
-
-// ── Signals ──
-stretchUp   = ta.crossover(kairi, lineUp1)
-stretchDn   = ta.crossunder(kairi, lineDn1)
-extremeUp   = ta.crossover(kairi, lineUp2)
-extremeDn   = ta.crossunder(kairi, lineDn2)
-backUp      = ta.crossunder(kairi, lineUp1)
-backDn      = ta.crossover(kairi, lineDn1)
-backNormal  = backUp or backDn
-// マーカーは location.absolute で乖離率の値そのものの位置に置く (ペイン端固定の top/bottom は使わない)。
-// チャートを上下に動かしても曲線と一緒に動く。文字は付けない (緑=上 / 赤=下 の矢印のみ、極端は大きめ)。
-sigGap = nz(lineUp2 - lineDn2, 0.0) * sigGapPct / 100.0
-plotshape(stretchUp ? kairi + sigGap : na, title="離れすぎ(上)", style=shape.triangleup, location=location.absolute, color=color.new(color.green, 50), size=size.small)
-plotshape(stretchDn ? kairi - sigGap : na, title="離れすぎ(下)", style=shape.triangledown, location=location.absolute, color=color.new(color.red, 50), size=size.small)
-plotshape(extremeUp ? kairi + sigGap : na, title="極端(上)", style=shape.triangleup, location=location.absolute, color=color.new(color.green, 50), size=size.normal)
-plotshape(extremeDn ? kairi - sigGap : na, title="極端(下)", style=shape.triangledown, location=location.absolute, color=color.new(color.red, 50), size=size.normal)
-
-// ── Alerts (足の確定時) ──
-alertcondition(stretchUp, title="Kairi 離れすぎ(上)", message="Kairi {{ticker}} {{interval}} が離れすぎライン(上)に到達")
-alertcondition(stretchDn, title="Kairi 離れすぎ(下)", message="Kairi {{ticker}} {{interval}} が離れすぎライン(下)に到達")
-alertcondition(extremeUp, title="Kairi 極端(上)", message="Kairi {{ticker}} {{interval}} が極端ライン(上)を上抜け")
-alertcondition(extremeDn, title="Kairi 極端(下)", message="Kairi {{ticker}} {{interval}} が極端ライン(下)を下抜け")
-alertcondition(backNormal, title="Kairi 通常圏へ戻った", message="Kairi {{ticker}} {{interval}} が通常圏へ戻った")</pre>
+          <pre id="kairiCode">🔒 LOCKED — このコードはパスワードで保護されています。
+下の入力欄にパスワードを入れて UNLOCK を押すと表示されます。</pre>
+          <script id="kairiVault" type="application/json">{"v":1,"kdf":"pbkdf2-sha256","iter":210000,"alg":"aes-256-gcm","salt":"pCtbTQU2/b7algzDWdPttw==","iv":"IyVB7yazony5AGGD","tag":"SXjyoEV8Ozu8748PQDApiQ==","ct":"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"}</script>
+        </div>
+        <div class="vault-lock" id="kairiLockBox" style="margin:12px 0;padding:12px;border:1px dashed #3aff88;border-radius:8px">
+          <div style="font-weight:700;margin-bottom:8px">🔒 VAULT LOCK — パスワードを入力してください</div>
+          <input type="password" id="kairiPwInput" placeholder="パスワード" autocomplete="off" style="padding:8px 10px;border-radius:6px;border:1px solid #555;background:#111;color:#eee;width:min(320px,100%)">
+          <button class="dl-btn" id="kairiUnlockBtn" type="button" style="margin-left:8px">UNLOCK — 開く</button>
+          <div id="kairiLockMsg" style="margin-top:8px;color:#ff8080;min-height:1em"></div>
         </div>
         <div class="pine-actions">
-          <button class="dl-btn" id="kairiCopyBtn" type="button">COPY CODE — コードをコピー</button>
-          <button class="dl-btn" id="kairiDlBtn" type="button">↓ DOWNLOAD — kairi-44.pine</button>
+          <button class="dl-btn" id="kairiCopyBtn" type="button" disabled>COPY CODE — コードをコピー</button>
+          <button class="dl-btn" id="kairiDlBtn" type="button" disabled>↓ DOWNLOAD — kairi-44.pine</button>
         </div>
       </div>
       </div>
@@ -1642,16 +1526,64 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
     }
   })();
 
-  /* ---------- PINE ITEM 01 (KAIRI #44): copy + download ---------- */
+  /* ---------- PINE ITEM 01 (KAIRI #44): password vault (AES-256-GCM, PBKDF2-SHA256) ---------- */
   (function(){
+    var blobEl = document.getElementById("kairiVault");
     var codeEl = document.getElementById("kairiCode");
     var copyBtn = document.getElementById("kairiCopyBtn");
     var dlBtn = document.getElementById("kairiDlBtn");
-    if (!codeEl) return;
+    var pwInput = document.getElementById("kairiPwInput");
+    var unlockBtn = document.getElementById("kairiUnlockBtn");
+    var msgEl = document.getElementById("kairiLockMsg");
+    var lockBox = document.getElementById("kairiLockBox");
+    if (!blobEl || !codeEl) return;
+    var vault = null;
+    try { vault = JSON.parse(blobEl.textContent); } catch(e){ return; }
+    var unlockedCode = null, fails = 0, lockedUntil = 0;
+    function b64ToBuf(b64){
+      var bin = atob(b64), arr = new Uint8Array(bin.length);
+      for (var k=0;k<bin.length;k++) arr[k]=bin.charCodeAt(k);
+      return arr;
+    }
+    function concatBuf(a,b){
+      var out = new Uint8Array(a.length+b.length);
+      out.set(a,0); out.set(b,a.length); return out;
+    }
+    function setMsg(t){ if (msgEl) msgEl.textContent = t; }
+    async function tryUnlock(){
+      var now = Date.now();
+      if (now < lockedUntil){ setMsg("試行回数が多すぎます。しばらく待ってからもう一度お試しください。"); return; }
+      var pw = pwInput ? pwInput.value : "";
+      if (!pw){ setMsg("パスワードを入力してください。"); return; }
+      setMsg("復号中…");
+      try {
+        var enc = new TextEncoder();
+        var baseKey = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
+        var key = await crypto.subtle.deriveKey(
+          { name:"PBKDF2", salt:b64ToBuf(vault.salt), iterations:vault.iter, hash:"SHA-256" },
+          baseKey, { name:"AES-GCM", length:256 }, false, ["decrypt"]);
+        var data = concatBuf(b64ToBuf(vault.ct), b64ToBuf(vault.tag));
+        var pt = await crypto.subtle.decrypt(
+          { name:"AES-GCM", iv:b64ToBuf(vault.iv), tagLength:128 }, key, data);
+        unlockedCode = new TextDecoder().decode(pt);
+        codeEl.textContent = unlockedCode;
+        if (copyBtn) copyBtn.disabled = false;
+        if (dlBtn) dlBtn.disabled = false;
+        if (lockBox) lockBox.style.display = "none";
+        setMsg("");
+      } catch(e){
+        fails++;
+        if (fails >= 5){ lockedUntil = Date.now() + 30000; fails = 0; setMsg("パスワードが違います。5回失敗したため30秒間ロックします。"); }
+        else setMsg("パスワードが違います。（残り " + (5 - fails) + " 回）");
+      }
+    }
+    if (unlockBtn) unlockBtn.addEventListener("click", tryUnlock);
+    if (pwInput) pwInput.addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); tryUnlock(); } });
     if (copyBtn){
       var copyLabel = copyBtn.textContent;
       copyBtn.addEventListener("click", function(){
-        var text = codeEl.textContent;
+        if (unlockedCode === null){ setMsg("まずパスワードで開いてください。"); if (pwInput) pwInput.focus(); return; }
+        var text = unlockedCode;
         function done(){
           copyBtn.textContent = "✓ COPIED — コピーしました";
           setTimeout(function(){ copyBtn.textContent = copyLabel; }, 1800);
@@ -1672,7 +1604,8 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
     }
     if (dlBtn){
       dlBtn.addEventListener("click", function(){
-        var blob = new Blob([codeEl.textContent], { type: "text/plain;charset=utf-8" });
+        if (unlockedCode === null){ setMsg("まずパスワードで開いてください。"); if (pwInput) pwInput.focus(); return; }
+        var blob = new Blob([unlockedCode], { type: "text/plain;charset=utf-8" });
         var url = URL.createObjectURL(blob);
         var a = document.createElement("a");
         a.href = url;
