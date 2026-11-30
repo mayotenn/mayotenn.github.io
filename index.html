@@ -602,6 +602,26 @@
     .dot{ animation:none; } .panel{ animation:none; } .typed-line::after{ animation:none; }
     html{ scroll-behavior:auto; }
   }
+/* ---- TRADE hub: branches & password groups ---- */
+.trade-branches{ display:flex; gap:8px; margin:12px 0 4px; }
+.trade-branch-btn{ flex:1; padding:10px 12px; border:1px solid #2f6b4a; border-radius:8px; background:#0c1a12; color:#c9f5d8; font:inherit; font-weight:700; cursor:pointer; }
+.trade-branch-btn[aria-pressed="true"]{ background:#3aff88; color:#04140a; border-color:#3aff88; }
+.trade-group{ margin-top:18px; padding:12px; border:1px dashed #2f6b4a; border-radius:10px; }
+.group-label{ font-weight:700; font-size:15px; color:#eafff1; margin-bottom:4px; }
+.group-label .group-sub{ font-weight:400; font-size:12.5px; color:#9fd8b4; }
+.group-note{ font-size:12.5px; color:#ffd9a0; margin:6px 0 10px; }
+/* ---- Indicator accordion (charts) ---- */
+.pine-acc-btn{ display:flex; width:100%; justify-content:space-between; align-items:center; padding:10px 12px; margin:10px 0 0; border:1px solid #2f6b4a; border-radius:8px; background:#0c1a12; color:#c9f5d8; font:inherit; font-weight:700; cursor:pointer; text-align:left; }
+.pine-acc-btn .acc-arrow{ transition:transform .15s; }
+.pine-acc-btn[aria-expanded="true"] .acc-arrow{ transform:rotate(180deg); }
+/* ---- Download password dialog ---- */
+.dl-pass-guide{ color:#9fd8b4; font-size:13px; }
+.dl-pass-input{ width:100%; padding:10px 12px; border-radius:8px; border:1px solid #2f6b4a; background:#04140a; color:#eafff1; font:inherit; margin:8px 0; box-sizing:border-box; }
+.dl-pass-msg{ color:#ff8080; min-height:1.2em; font-size:13px; margin-top:6px; }
+/* ---- Image lightbox ---- */
+.lightbox-dialog{ width:min(960px, calc(100vw - 32px)); }
+.lightbox-dialog img{ width:100%; height:auto; display:block; border-radius:8px; }
+.chart-thumb{ cursor:zoom-in; }
 </style>
 </head>
 <body>
@@ -654,8 +674,8 @@
     <button class="tab-btn" role="tab" id="tab-apk" aria-selected="false" aria-controls="panel-apk" data-tab="apk" type="button" tabindex="-1">
       <span class="t-en">APK VAULT</span><span class="t-ja">APK保管庫</span><span class="t-count" data-count-for="apk">1</span>
     </button>
-    <button class="tab-btn" role="tab" id="tab-pine" aria-selected="false" aria-controls="panel-pine" data-tab="pine" type="button" tabindex="-1">
-      <span class="t-en">PINE LAB</span><span class="t-ja">Pine ラボ</span><span class="t-count" data-count-for="pine">0</span>
+    <button class="tab-btn" role="tab" id="tab-trade" aria-selected="false" aria-controls="panel-trade" data-tab="trade" type="button" tabindex="-1">
+      <span class="t-en">TRADE</span><span class="t-ja">トレード</span><span class="t-count" data-count-for="pine">0</span>
     </button>
     <button class="tab-btn" role="tab" id="tab-tools" aria-selected="false" aria-controls="panel-tools" data-tab="tools" type="button" tabindex="-1">
       <span class="t-en">TOOLS</span><span class="t-ja">ツール</span><span class="t-count">2</span>
@@ -678,8 +698,8 @@
           <button class="vault-card card" type="button" data-goto="apk" style="padding:16px 18px;">
             <span class="go">→ APK VAULT へ進む</span>
           </button>
-          <button class="vault-card card" type="button" data-goto="pine" style="padding:16px 18px;">
-            <span class="go">→ PINE LAB へ進む</span>
+          <button class="vault-card card" type="button" data-goto="trade" style="padding:16px 18px;">
+            <span class="go">→ トレード へ進む</span>
           </button>
         </div>
       </div>
@@ -693,11 +713,11 @@
         <span class="go">ENTER VAULT →</span>
         <div class="stat"><span>ITEMS: <b data-count-for="apk">1</b></span><span>SHELF: <b>READY</b></span></div>
       </button>
-      <button class="card vault-card" type="button" data-goto="pine">
+      <button class="card vault-card" type="button" data-goto="trade">
         <div class="big-icon">[ ⌁ ]</div>
-        <span class="card-en" style="margin-top:12px;">VAULT 02 — TRADINGVIEW</span>
-        <h3 style="font-family:var(--display); font-size:20px;">Pine ラボ</h3>
-        <span class="go">ENTER LAB →</span>
+        <span class="card-en" style="margin-top:12px;">VAULT 02 — TRADE</span>
+        <h3 style="font-family:var(--display); font-size:20px;">トレード</h3>
+        <span class="go">ENTER TRADE →</span>
         <div class="stat"><span>ITEMS: <b data-count-for="pine">0</b></span><span>SHELF: <b>READY</b></span></div>
       </button>
       <button class="card vault-card" type="button" data-goto="tools">
@@ -725,7 +745,8 @@
       </div>
     </div>
 
-    <div class="toolbar">
+    
+    
       <span class="count">登録済みアプリ: <b id="apkCount">1</b> 件　/　棚スロット: 6</span>
       <div class="view-toggle" role="group" aria-label="表示切替">
         <button type="button" data-view="grid" data-target="apkShelf" aria-pressed="true">GRID</button>
@@ -796,16 +817,22 @@
   </section>
 
   <!-- ============ PANEL: PINE ============ -->
-  <section class="panel" id="panel-pine" role="tabpanel" aria-labelledby="tab-pine" hidden>
+  <section class="panel" id="panel-trade" role="tabpanel" aria-labelledby="tab-trade" hidden>
     <div class="panel-head">
       <div>
-        <span class="ph-en">VAULT 02 // TRADINGVIEW — PINE SCRIPT</span>
-        <h2>Pine ラボ</h2>
-        <p class="panel-desc">ここにインジケーターを収める。概要とコードをセットで保管する形式。</p>
+        <span class="ph-en">VAULT 02 // TRADE — PINE SCRIPT / MT5</span>
+        <h2>トレード</h2>
+        <p class="panel-desc">TradingView の Pine Script と MT5 の ex5 を収める。内容は見せる。コードの表示とダウンロードだけが、そのアイテムごとのパスワード付き。</p>
       </div>
     </div>
 
-    <div class="toolbar">
+      <!-- 分岐： Pine Script / MT5 -->
+  <div class="trade-branches" role="group" aria-label="トレードの分岐">
+    <button type="button" class="trade-branch-btn" data-branch="pine" aria-pressed="true">Pine Script (TradingView)</button>
+    <button type="button" class="trade-branch-btn" data-branch="mt5" aria-pressed="false">MT5 (ex5)</button>
+  </div>
+  <div class="trade-branch" id="branch-pine">
+  <div class="toolbar">
       <span class="count">登録済みインジケーター: <b id="pineCount">0</b> 件　/　棚スロット: 6</span>
       <div class="view-toggle" role="group" aria-label="表示切替">
         <button type="button" data-view="grid" data-target="pineShelf" aria-pressed="true">GRID</button>
@@ -816,7 +843,8 @@
     <div class="shelf-status">STATUS: <b data-count-for="pine">1</b> stored // LATEST: <b>kairi-44.pine</b> // UPDATED: <b>2026-11-25</b></div>
     <input type="search" class="shelf-search" data-search-target="pineShelf" placeholder="SEARCH — 名前 / ファイル名" aria-label="インジケーターを検索">
 
-    <div class="shelf-label">ITEM 01 — 登録済みインジケーター</div>
+      <div class="trade-group" id="group-pine-locked">
+    <div class="group-label">🔒 パスあり <span class="group-sub">— ダウンロード／コード表示に、そのアイテムごとのパスワードが必要です</span></div>
     <!-- ▼ 実物1件目：Kairi / 移動平均乖離率 #44（ハイブリッド版） ▼ -->
     <article class="pine-card" data-filled="true" aria-label="Kairi 移動平均乖離率 44 ハイブリッド版">
       <div class="pine-head">
@@ -950,6 +978,9 @@
       </div>
     </article>
 
+      </div><!-- /group-pine-locked -->
+  <div class="trade-group" id="group-pine-free">
+    <div class="group-label">パス無し <span class="group-sub">— 自由にダウンロードできます。コードもそのまま表示します</span></div>
     <div class="shelf-label">CARD FORMAT — カード形式（見本）</div>
     <!-- ▼ カード形式の見本：実物のスクリプトが来たら、この構成のまま中身を差し替える ▼ -->
     <article class="pine-card" aria-label="Pine Scriptインジケーター用カードの見本">
@@ -1084,7 +1115,38 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
       <div class="step"><span class="s-no">ABOUT 02</span><h4>この棚の使い方</h4><p>インジケーターをカードにして並べます。各カードには、名前・何を見るためのものか・コードをまとめる想定です。</p></div>
       <div class="step"><span class="s-no">ABOUT 03</span><h4>追加のされ方</h4><p>新しいスクリプトができたら、カードを追加していきます。現在1本収納済み、ここから増えていきます。</p></div>
     </div>
-  </section>
+    </div><!-- /group-pine-free -->
+  </div><!-- /branch-pine -->
+  <!-- 分岐： MT5 (ex5) -->
+  <div class="trade-branch" id="branch-mt5" hidden>
+    <div class="shelf-status">STATUS: <b>0</b> stored // LATEST: <b>—</b> // UPDATED: <b>—</b></div>
+    <div class="trade-group" id="group-mt5-locked">
+      <div class="group-label">🔒 パスあり <span class="group-sub">— ダウンロード／コード表示に、そのアイテムごとのパスワードが必要です</span></div>
+      <p class="group-note">コードパスワードは管理者確認。パスワードは管理者がアイテムごとに発行します。</p>
+      <!-- ▼ MT5 パスあり：ここに ex5 アイテムを追加する。1アイテム＝1つの個別パスワード（他アイテムと共有しない）。内容は表示し、コード表示／ダウンロードだけをそのアイテムのパスワードで施錠する。▼ -->
+      <div class="shelf" id="mt5LockedShelf">
+        <div class="slot"><span class="slot-no">SLOT 01</span><span class="slot-icon">+</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">追加待ち</span></div>
+        <div class="slot"><span class="slot-no">SLOT 02</span><span class="slot-icon">+</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">追加待ち</span></div>
+        <div class="slot"><span class="slot-no">SLOT 03</span><span class="slot-icon">+</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">追加待ち</span></div>
+        <div class="slot"><span class="slot-no">SLOT 04</span><span class="slot-icon">+</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">追加待ち</span></div>
+        <div class="slot"><span class="slot-no">SLOT 05</span><span class="slot-icon">+</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">追加待ち</span></div>
+        <div class="slot"><span class="slot-no">SLOT 06</span><span class="slot-icon">+</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">追加待ち</span></div>
+      </div>
+    </div>
+    <div class="trade-group" id="group-mt5-free">
+      <div class="group-label">パス無し <span class="group-sub">— 自由にダウンロードできます。コードもそのまま表示します</span></div>
+      <!-- ▼ MT5 パス無し：ここに ex5 アイテムを追加する。パスワード不要。コードはそのまま表示し、ファイルは通常のダウンロードボタンで直接ダウンロードする。▼ -->
+      <div class="shelf" id="mt5FreeShelf">
+        <div class="slot"><span class="slot-no">SLOT 01</span><span class="slot-icon">+</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">追加待ち</span></div>
+        <div class="slot"><span class="slot-no">SLOT 02</span><span class="slot-icon">+</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">追加待ち</span></div>
+        <div class="slot"><span class="slot-no">SLOT 03</span><span class="slot-icon">+</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">追加待ち</span></div>
+        <div class="slot"><span class="slot-no">SLOT 04</span><span class="slot-icon">+</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">追加待ち</span></div>
+        <div class="slot"><span class="slot-no">SLOT 05</span><span class="slot-icon">+</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">追加待ち</span></div>
+        <div class="slot"><span class="slot-no">SLOT 06</span><span class="slot-icon">+</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">追加待ち</span></div>
+      </div>
+    </div>
+  </div>
+</section>
 
   <!-- ============ PANEL: TOOLS ============ -->
   <section class="panel" id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
@@ -2074,7 +2136,21 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
   window.__neonToolsStop = function(){ stopMetro(); stopRef(); stopMic(); };
 
   /* ---------- HOW-TO POPUP (dialog) ---------- */
-function lockPageScroll(lock){
+/* ---------- TRADE hub: branch switching (Pine Script / MT5) ---------- */
+(function(){
+  var btns = document.querySelectorAll(".trade-branch-btn");
+  if (!btns.length) return;
+  btns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var target = btn.getAttribute("data-branch");
+      btns.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      document.querySelectorAll(".trade-branch").forEach(function(br){
+        br.hidden = (br.id !== "branch-" + target);
+      });
+    });
+  });
+})();
+function lockPageScroll(lock){(lock){
   document.documentElement.style.overflow = lock ? "hidden" : "";
   document.body.style.overflow = lock ? "hidden" : "";
 }
