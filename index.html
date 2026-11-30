@@ -970,9 +970,10 @@
           <button class="dl-btn" id="kairiUnlockBtn" type="button" style="margin-left:8px">UNLOCK — 開く</button>
           <div id="kairiLockMsg" style="margin-top:8px;color:#ff8080;min-height:1em"></div>
         </div>
-        <div class="pine-actions">
+        <p class="group-note">コードパスワードは管理者確認</p>
+<div class="pine-actions">
           <button class="dl-btn" id="kairiCopyBtn" type="button" disabled>COPY CODE — コードをコピー</button>
-          <button class="dl-btn" id="kairiDlBtn" type="button" disabled>↓ DOWNLOAD — kairi-44.pine</button>
+          <button class="dl-btn" id="kairiDlBtn" type="button">↓ DOWNLOAD — kairi-44.pine</button>
         </div>
       </div>
       </div>
@@ -1290,6 +1291,18 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
   </div>
 </dialog>
 
+<dialog class="howto-dialog" id="dlPassDialog">
+<div class="howto-head">
+<span class="howto-head-title">ダウンロードにはパスワードが必要です</span>
+<button type="button" class="howto-close" data-close aria-label="閉じる">×</button>
+</div>
+<div class="howto-body">
+<p class="dl-pass-guide">パスワードは管理者に確認してください</p>
+<input type="password" id="dlPassInput" class="dl-pass-input" placeholder="パスワードを入力" autocomplete="off">
+<p id="dlPassMsg" class="dl-pass-msg" role="alert"></p>
+<button type="button" id="dlPassSubmit" class="dl-btn">ダウンロード</button>
+</div>
+</dialog>
 <script>
 (function(){
   "use strict";
@@ -1748,9 +1761,40 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
         } else { fallback(); }
       });
     }
-    if (dlBtn){
+    var passDlg = document.getElementById("dlPassDialog");
+var passInput = document.getElementById("dlPassInput");
+var passMsg = document.getElementById("dlPassMsg");
+var passSubmit = document.getElementById("dlPassSubmit");
+function openDlPass(){
+  if (!passDlg) return;
+  if (passMsg) passMsg.textContent = "";
+  if (passInput) passInput.value = "";
+  passDlg.showModal();
+  lockPageScroll(true);
+  if (passInput) passInput.focus();
+}
+function submitDlPass(){
+  var pw = passInput ? passInput.value : "";
+  if (!pw){ if (passMsg) passMsg.textContent = "パスワードを入力してください。"; return; }
+  if (pwInput) pwInput.value = pw;
+  var p = tryUnlock();
+  if (p && p.then){
+    p.then(function(){
+      if (unlockedCode !== null){
+        passDlg.close();
+        if (passInput) passInput.value = "";
+        dlBtn.click();
+      } else if (passMsg){
+        passMsg.textContent = msgEl ? msgEl.textContent : "パスワードが違います。";
+      }
+    });
+  }
+}
+if (passSubmit) passSubmit.addEventListener("click", submitDlPass);
+if (passInput) passInput.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); submitDlPass(); } });
+if (dlBtn){
       dlBtn.addEventListener("click", function(){
-        if (unlockedCode === null){ setMsg("まずパスワードで開いてください。"); if (pwInput) pwInput.focus(); return; }
+        if (unlockedCode === null){ openDlPass(); return; }
         var blob = new Blob([unlockedCode], { type: "text/plain;charset=utf-8" });
         var url = URL.createObjectURL(blob);
         var a = document.createElement("a");
