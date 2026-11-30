@@ -1496,6 +1496,7 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
     Object.keys(panels).forEach(function(k){
       var on = k === key;
       panels[k].classList.toggle("active", on);
+        panels[k].style.display = on ? "" : "none";
       if (on) panels[k].removeAttribute("hidden"); else panels[k].setAttribute("hidden", "");
     });
     if (key === "home") startTerm();
