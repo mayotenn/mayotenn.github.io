@@ -1482,7 +1482,7 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
 
   /* ---------- TABS ---------- */
   var tabBtns = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
-  var panels = { home: document.getElementById("panel-home"), apk: document.getElementById("panel-apk"), pine: document.getElementById("panel-pine"), tools: document.getElementById("panel-tools") };
+  var panels = { home: document.getElementById("panel-home"), apk: document.getElementById("panel-apk"), trade: document.getElementById("panel-trade"), tools: document.getElementById("panel-tools") };
   function activateTab(key, focus){
     if (key !== "tools" && window.__neonToolsStop) window.__neonToolsStop();
     tabBtns.forEach(function(btn){
@@ -1534,7 +1534,7 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
     if (!shelf) return 0;
     return shelf.querySelectorAll("[data-filled='true']").length;
   }
-  var apkN = countFilled("panel-apk"), pineN = countFilled("panel-pine");
+  var apkN = countFilled("panel-apk"), pineN = countFilled("panel-trade");
   document.getElementById("apkCount").textContent = apkN;
   document.getElementById("pineCount").textContent = pineN;
   document.querySelectorAll("[data-count-for='apk']").forEach(function(el){ el.textContent = apkN; });
