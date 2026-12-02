@@ -300,6 +300,7 @@
   .tool-dl button.dl-btn{ width:100%; background:transparent; cursor:pointer; }
   .tool-dl button.dl-btn:hover{ background:var(--green); color:#031007; }
   .tool-dl button.dl-btn:disabled{ opacity:.65; cursor:wait; }
+  .tool-dl .dl-howto{ display:block; width:100%; margin-top:8px; }
 
   .howto{ margin-top:22px; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
   @media (max-width:820px){ .howto{ grid-template-columns:1fr; } }
@@ -822,6 +823,7 @@
           <span>DOWNLOADS: <b>—</b></span>
         </div>
         <div class="dl-row">
+          <button type="button" class="dl-howto" data-howto="howto-keyroom">詳しい使い方</button>
           <a class="dl-btn" href="https://drive.google.com/file/d/1rNV5MtlM27LcVVuQl11I8-D0DAyqHd9I/view?usp=drivesdk" target="_blank" rel="noopener">↓ DOWNLOAD — KEYROOM-1.1.0-release.apk</a>
         </div>
       </article>
@@ -1278,6 +1280,7 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
           <a class="dl-btn" href="https://drive.google.com/file/d/1bgz4BeY7o01gRLh0Z0Hh0XC8v0C63Zhp/view?usp=drivesdk" target="_blank" rel="noopener">↓ DOWNLOAD — KEYROOM-Setup-1.1.0.exe</a>
           <a class="dl-btn" href="https://drive.google.com/file/d/18Ui1Q0_arGiizwKUHy7kqkvqH_waINSj/view?usp=drivesdk" target="_blank" rel="noopener">↓ DOWNLOAD — KEYROOM-1.1.0-win-x64-portable.zip</a>
           <a class="dl-btn" href="https://drive.google.com/file/d/1G8FxVnHUDzQvj4s7jl9dYU5Z4tNp-w1q/view?usp=drivesdk" target="_blank" rel="noopener">↓ DOWNLOAD — KEYROOM-1.1.0.AppImage</a>
+          <button type="button" class="dl-howto" data-howto="howto-keyroom-pc">詳しい使い方</button>
           <span class="dl-count">DOWNLOADS: <b>—</b></span>
         </div>
       </div>
@@ -1325,6 +1328,50 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
     </ol>
     <p>・インストール機能：保存したAPKファイルを選んで、そのままインストールすることもできます。その際、提供元不明アプリのインストール許可を求められる場合があります。</p>
     <p>・注意：システムアプリなど、一部のアプリは抽出できない場合があります。取り出したAPKの扱いは、各アプリの利用規約に従ってください。</p>
+  </div>
+</dialog>
+
+<dialog class="howto-dialog" id="howto-keyroom">
+  <div class="howto-head">
+    <span class="howto-head-title">【KEYROOMの詳しい使い方】</span>
+    <button type="button" class="howto-close" data-close aria-label="閉じる">×</button>
+  </div>
+  <div class="howto-body">
+    <p>パスワードを暗号化して保管する金庫アプリです。データは端末の中だけで管理され、インターネットには接続しません。</p>
+    <ol>
+      <li>APKをダウンロードしてインストールします（提供元不明アプリのインストール許可を求められる場合があります）。初回起動時にマスターパスワード（8文字以上）を決めて金庫を作ります。</li>
+      <li>「追加」からサービス名・URL・ユーザー名・パスワード・メモを入れて保存します。種別（サイト／SNS／金融／ショッピング／仕事／開発／取引／その他）も選べます。</li>
+      <li>一覧は種別ごとに並びます。検索やリスト／グリッド切替で探せます。行のボタンを押すとパスワードをそのままコピーできます。行をタップすると詳細が開きます。</li>
+      <li>生成ボタンで8〜64文字のパスワードを作れます。記号・大文字・数字の有無も選べます。</li>
+      <li>設定から暗号化されたバックアップ（JSON）を書き出せます。別の端末や再インストール後に読み込むと、バックアップ時のマスターパスワードで金庫が復元されます。</li>
+      <li>一定時間操作がないと自動でロックします（切／1／5／15／30分から選択）。ロックの30秒前には警告が出て、「続ける」を押すと延長できます。編集中はロックが延期されます。</li>
+      <li>指紋認証を有効にすると、指紋で開錠できます（APK版のみ）。</li>
+      <li>マスターパスワードはロック画面から変更できます（エントリはそのまま残ります）。リセットすると金庫の中身がすべて消えます。</li>
+    </ol>
+    <p>・注意：マスターパスワードを忘れると金庫は二度と開けません。運営でも復旧できません。必ずバックアップを取ってください。</p>
+    <p>・注意：データは端末内のみに保存されます。機種変更のときはバックアップを移してください。</p>
+  </div>
+</dialog>
+
+<dialog class="howto-dialog" id="howto-keyroom-pc">
+  <div class="howto-head">
+    <span class="howto-head-title">【KEYROOM — PC版の詳しい使い方】</span>
+    <button type="button" class="howto-close" data-close aria-label="閉じる">×</button>
+  </div>
+  <div class="howto-body">
+    <p>パスワードを暗号化して保管する金庫のPC版です。WindowsとLinuxで動作します。データはPCの中だけで管理され、インターネットには接続しません。</p>
+    <ol>
+      <li>Windowsはインストーラー版（KEYROOM-Setup-1.1.0.exe）を実行するか、ポータブル版（ZIP）を展開して中の実行ファイルを起動します。LinuxはAppImage版に実行権限を付けて起動します。</li>
+      <li>「追加」からサービス名・URL・ユーザー名・パスワード・メモを入れて保存します。種別（サイト／SNS／金融／ショッピング／仕事／開発／取引／その他）も選べます。</li>
+      <li>一覧は種別ごとに並びます。検索やリスト／グリッド切替で探せます。行のボタンを押すとパスワードをそのままコピーできます。行をタップすると詳細が開きます。</li>
+      <li>生成ボタンで8〜64文字のパスワードを作れます。記号・大文字・数字の有無も選べます。</li>
+      <li>設定から暗号化されたバックアップ（JSON）を書き出せます。別の端末や再インストール後に読み込むと、バックアップ時のマスターパスワードで金庫が復元されます。</li>
+      <li>一定時間操作がないと自動でロックします（切／1／5／15／30分から選択）。ロックの30秒前には警告が出て、「続ける」を押すと延長できます。編集中はロックが延期されます。</li>
+      <li>マスターパスワードはロック画面から変更できます（エントリはそのまま残ります）。リセットすると金庫の中身がすべて消えます。</li>
+    </ol>
+    <p>・注意：指紋認証はAPK版のみです。</p>
+    <p>・注意：マスターパスワードを忘れると金庫は二度と開けません。運営でも復旧できません。必ずバックアップを取ってください。</p>
+    <p>・注意：データはPC内のみに保存されます。機種変更のときはバックアップを移してください。</p>
   </div>
 </dialog>
 
