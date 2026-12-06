@@ -1175,7 +1175,8 @@
       <div class="pine-tabpanel" id="dowzz-panel-code" hidden>
       <div class="pine-sec">
         <span class="pine-sec-label">CODE — コード本体</span>
-        <div class="code-window">
+        <button type="button" id="dowzzCodeAccBtn" aria-expanded="false" hidden style="display:none;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:0 0 10px;background:#0d1512;border:1px solid #2c4a3a;border-radius:8px;color:#d8ffe9;font:inherit;font-weight:700;cursor:pointer"><span>コードを表示</span><span id="dowzzCodeAccArrow">▾</span></button>
+        <div class="code-window" id="dowzzCodeWindow">
           <div class="cw-head"><span>CODE — dowzz-43-full-light.pine</span><span>PINE SCRIPT v6</span></div>
           <pre id="dowzzCode">🔒 LOCKED — このコードはパスワードで保護されています。
 下の入力欄にパスワードを入れて UNLOCK を押すと表示されます。</pre>
@@ -2211,6 +2212,9 @@ if (dlBtn){
     var unlockBtn = document.getElementById("dowzzUnlockBtn");
     var msgEl = document.getElementById("dowzzLockMsg");
     var lockBox = document.getElementById("dowzzLockBox");
+    var codeWin = document.getElementById("dowzzCodeWindow");
+    var accBtn = document.getElementById("dowzzCodeAccBtn");
+    var accArrow = document.getElementById("dowzzCodeAccArrow");
     if (!codeEl) return;
     var VAULT_URL = "assets/dowzz-43-full-light.vault.json";
     var vault = null, vaultPromise = null;
@@ -2253,6 +2257,8 @@ if (dlBtn){
           { name:"AES-GCM", iv:b64ToBuf(v.iv), tagLength:128 }, key, data);
         unlockedCode = new TextDecoder().decode(pt);
         codeEl.textContent = unlockedCode;
+        if (codeWin) codeWin.style.display = "none";
+        if (accBtn){ accBtn.hidden = false; accBtn.style.display = "flex"; accBtn.setAttribute("aria-expanded", "false"); if (accArrow) accArrow.textContent = "▾"; }
         if (copyBtn) copyBtn.disabled = false;
         if (dlBtn) dlBtn.disabled = false;
         if (lockBox) lockBox.style.display = "none";
@@ -2264,6 +2270,14 @@ if (dlBtn){
       }
     }
     if (unlockBtn) unlockBtn.addEventListener("click", tryUnlock);
+    if (accBtn && codeWin){
+      accBtn.addEventListener("click", function(){
+        var open = codeWin.style.display !== "none";
+        codeWin.style.display = open ? "none" : "";
+        accBtn.setAttribute("aria-expanded", open ? "false" : "true");
+        if (accArrow) accArrow.textContent = open ? "▾" : "▴";
+      });
+    }
     if (pwInput) pwInput.addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); tryUnlock(); } });
     if (copyBtn){
       var copyLabel = copyBtn.textContent;
