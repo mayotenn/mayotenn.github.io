@@ -1,0 +1,935 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © Syano-meon
+
+//@version=6
+indicator("Dow Theory ZigZag 4.3 FULL-LIGHT", shorttitle="DowZZ43F", overlay=true, max_lines_count=500, max_boxes_count=500, max_labels_count=500, dynamic_requests=true)
+
+// ── Inputs ──
+zzMode   = input.string("ピボット", "ZigZagの方式", options=["SMA基準", "ピボット", "反転幅％"], group="基本")
+smaLen   = input.int(20, "SMA期間（SMA基準用）", minval=1, group="基本")
+confBars = input.int(3, "確定本数（SMA基準用・1以上）", minval=1, group="基本")
+edgeOk   = input.bool(true, "端の極値も点にする", group="基本")
+pivLen   = input.int(5, "ピボット左右本数", minval=1, group="基本")
+devMode  = input.string("自動（ATR）", "反転幅の決め方", options=["手動（％）", "自動（ATR）"], group="基本")
+devPct   = input.float(0.5, "反転幅（％）", minval=0.01, step=0.1, group="基本")
+atrLen   = input.int(14, "ATR期間（自動用）", minval=1, group="基本")
+atrMult  = input.float(2.5, "ATR倍率（自動用）", minval=0.1, step=0.1, group="基本")
+priceMode = input.string("ヒゲ込", "高値・安値の取り方", options=["ヒゲ込", "実体"], group="基本")
+histBars = input.int(0, "計算する直近バー数（0=全期間）", minval=0, group="基本", tooltip="0=元版と完全一致。まだタイムアウトする時だけ 3000 等に下げてください（その場合、範囲の左端付近の判定だけ元版と変わります）")
+showPriceZZ = input.bool(false, "価格ZigZag（全点・グレー）を表示", group="表示")
+
+colorMode   = input.string("ダウ色分け", "線の色", options=["ダウ色分け", "グレー1色"], group="表示")
+colorTiming = input.string("固定（線の確定時点）", "色の決め方", options=["固定（線の確定時点）", "従来（描画時点）"], group="表示")
+warnDash    = input.bool(true, "警告中は破線で表示", group="表示")
+earlyMode   = input.bool(false, "早め表示（騙し込み）", group="表示")
+boxMode     = input.string("全部", "箱の塗り", options=["最新のみ", "全部"], group="表示")
+hideBoxGray = input.bool(true, "グレー1色のとき箱を消す", group="表示")
+solidGray   = input.bool(true, "グレー1色のとき警告点線を実線にする", group="表示")
+smaColor    = input.color(color.white, "SMAの色", group="表示")
+lblOff      = input.int(2, "ラベルの右ずらし（本数）", minval=0, group="表示")
+
+showFib     = input.bool(true, "フィボ線（現在のブロック）を表示", group="フィボ線")
+fibLabelSize = input.string("小", "フィボラベルの大きさ", options=["極小", "小", "中", "大"], group="フィボ線")
+fibCol1 = input.color(color.new(color.white, 40), "23.6", inline="fib1", group="フィボ線")
+fibUse1 = input.bool(true, "", inline="fib1", group="フィボ線")
+fibVal1 = input.float(23.6, "", step=0.1, inline="fib1", group="フィボ線")
+fibCol2 = input.color(color.new(color.white, 40), "38.2", inline="fib2", group="フィボ線")
+fibUse2 = input.bool(true, "", inline="fib2", group="フィボ線")
+fibVal2 = input.float(38.2, "", step=0.1, inline="fib2", group="フィボ線")
+fibCol3 = input.color(color.new(color.white, 40), "50", inline="fib3", group="フィボ線")
+fibUse3 = input.bool(true, "", inline="fib3", group="フィボ線")
+fibVal3 = input.float(50.0, "", step=0.1, inline="fib3", group="フィボ線")
+fibCol4 = input.color(color.new(color.white, 40), "61.8", inline="fib4", group="フィボ線")
+fibUse4 = input.bool(true, "", inline="fib4", group="フィボ線")
+fibVal4 = input.float(61.8, "", step=0.1, inline="fib4", group="フィボ線")
+fibCol5 = input.color(color.new(color.white, 40), "78.6", inline="fib5", group="フィボ線")
+fibUse5 = input.bool(true, "", inline="fib5", group="フィボ線")
+fibVal5 = input.float(78.6, "", step=0.1, inline="fib5", group="フィボ線")
+fibCol6 = input.color(color.new(color.white, 40), "88.6", inline="fib6", group="フィボ線")
+fibUse6 = input.bool(true, "", inline="fib6", group="フィボ線")
+fibVal6 = input.float(88.6, "", step=0.1, inline="fib6", group="フィボ線")
+fibCol7 = input.color(color.new(color.white, 40), "127.2", inline="fib7", group="フィボ線")
+fibUse7 = input.bool(true, "", inline="fib7", group="フィボ線")
+fibVal7 = input.float(127.2, "", step=0.1, inline="fib7", group="フィボ線")
+fibCol8 = input.color(color.new(color.white, 40), "161.8", inline="fib8", group="フィボ線")
+fibUse8 = input.bool(true, "", inline="fib8", group="フィボ線")
+fibVal8 = input.float(161.8, "", step=0.1, inline="fib8", group="フィボ線")
+fibCol9 = input.color(color.new(color.white, 40), "200", inline="fib9", group="フィボ線")
+fibUse9 = input.bool(true, "", inline="fib9", group="フィボ線")
+fibVal9 = input.float(200.0, "", step=0.1, inline="fib9", group="フィボ線")
+
+showPanel = input.bool(true, "右上パネル表示", group="パネル")
+panelSize = input.string("中", "パネルの大きさ", options=["極小", "小", "中", "大"], group="パネル")
+panelTheme = input.string("黒基調", "パネルの配色", options=["黒基調", "白基調"], group="パネル")
+pnlTf1 = input.timeframe("5", "パネル時間足1", group="パネル")
+pnlTf2 = input.timeframe("15", "パネル時間足2", group="パネル")
+pnlTf3 = input.timeframe("60", "パネル時間足3", group="パネル")
+pnlTf4 = input.timeframe("240", "パネル時間足4", group="パネル")
+pnlTf5 = input.timeframe("D", "パネル時間足5", group="パネル")
+showUtf = input.bool(true, "MTF1フィボを表示", group="MTFフィボ1")
+utfTf = input.timeframe("240", "MTF1の時間足", group="MTFフィボ1")
+utfUse0 = input.bool(false, "MTF1 23.6を表示", group="MTFフィボ1")
+utfUse1 = input.bool(false, "MTF1 38.2を表示", group="MTFフィボ1")
+utfUse2 = input.bool(true, "MTF1 50を表示", group="MTFフィボ1")
+utfUse3 = input.bool(true, "MTF1 61.8を表示", group="MTFフィボ1")
+utfUse4 = input.bool(false, "MTF1 78.6を表示", group="MTFフィボ1")
+utfUse5 = input.bool(false, "MTF1 88.6を表示", group="MTFフィボ1")
+utfCol = input.color(color.rgb(255, 152, 0), "MTF1フィボの色", group="MTFフィボ1")
+utfLabelSize = input.string("小", "MTF1ラベルの大きさ", options=["極小", "小", "中", "大"], group="MTFフィボ1")
+showUtf2 = input.bool(true, "MTF2フィボを表示", group="MTFフィボ2")
+utf2Tf = input.timeframe("D", "MTF2の時間足", group="MTFフィボ2")
+utf2Use1 = input.bool(false, "MTF2 23.6を表示", group="MTFフィボ2")
+utf2Use2 = input.bool(false, "MTF2 38.2を表示", group="MTFフィボ2")
+utf2Use3 = input.bool(true, "MTF2 50を表示", group="MTFフィボ2")
+utf2Use4 = input.bool(true, "MTF2 61.8を表示", group="MTFフィボ2")
+utf2Use5 = input.bool(false, "MTF2 78.6を表示", group="MTFフィボ2")
+utf2Use6 = input.bool(false, "MTF2 88.6を表示", group="MTFフィボ2")
+utf2Col = input.color(color.rgb(255, 82, 82), "MTF2フィボの色", group="MTFフィボ2")
+utf2LabelSize = input.string("小", "MTF2ラベルの大きさ", options=["極小", "小", "中", "大"], group="MTFフィボ2")
+showFvg = input.bool(true, "FVGを表示", group="FVG")
+fvgMode = input.string("一つ一つ（通し）", "FVGの表示方法", options=["一つ一つ（通し）", "ブロック毎"], group="FVG")
+fvgMax = input.int(10, "FVGの最大表示数（片側ずつ）", minval=1, group="FVG")
+fvgMinAtr = input.float(0.0, "FVGの最小幅（ATR比）", minval=0.0, step=0.1, group="FVG")
+fvgBullCol = input.color(color.new(#21dbc9, 85), "FVG（サポート）の色", group="FVG")
+fvgBearCol = input.color(color.new(#bf20db, 85), "FVG（レジスタンス）の色", group="FVG")
+fvgBullUsedCol = input.color(color.new(color.gray, 100), "FVG（サポート・使用済み）の色", group="FVG")
+fvgBearUsedCol = input.color(color.new(color.gray, 100), "FVG（レジスタンス・使用済み）の色", group="FVG")
+fibTxtSize = fibLabelSize == "小" ? size.small : fibLabelSize == "中" ? size.normal : fibLabelSize == "大" ? size.large : size.tiny
+utfTxtSize = utfLabelSize == "小" ? size.small : utfLabelSize == "中" ? size.normal : utfLabelSize == "大" ? size.large : size.tiny
+u2TxtSize = utf2LabelSize == "小" ? size.small : utf2LabelSize == "中" ? size.normal : utf2LabelSize == "大" ? size.large : size.tiny
+int lblShiftMs = lblOff * timeframe.in_seconds() * 1000
+bool active = histBars == 0 or bar_index > last_bar_index - histBars
+
+// ── SMAと足の位置 ──
+smaVal = ta.sma(close, smaLen)
+plot(smaVal, "SMA", color=zzMode == "SMA基準" ? smaColor : na, linewidth=2)
+above = low > smaVal
+below = high < smaVal
+side = above ? 1 : below ? -1 : 0
+swHi = priceMode == "ヒゲ込" ? high : math.max(open, close)
+swLo = priceMode == "ヒゲ込" ? low : math.min(open, close)
+
+// ── 状態変数 ──
+var int runSide = 0
+var int runLen = 0
+var int runStart = 0
+var int runEnd = 0
+var float runExt = na
+var int runExtBar = 0
+var float pendHi = na
+var int pendHiBar = 0
+var float pendLo = na
+var int pendLoBar = 0
+var int[] ptBars = array.new_int()
+var float[] ptPrices = array.new_float()
+var int[] ptTimes = array.new_int()
+var int lastPtType = 0
+var int state = 0
+var float evalHi = na
+var float evalLo = na
+var float lastHi = na
+var float lastLo = na
+var bool flagHi = false
+var bool flagLo = false
+var float boxHi = na
+var float boxLo = na
+var int boxHiT = na
+var int boxLoT = na
+var float watchLo = na
+var float watchHi = na
+var float prevHi = na
+var float prevLo = na
+var float boxPrevHi = na
+var float boxPrevLo = na
+var int[] ptSeg = array.new_int()
+var int[] ptState = array.new_int()
+var int[] ptWarn = array.new_int()
+var float genExt = na
+var int genExtBar = 0
+var int devDir = 0
+var float devCandHi = na
+var int devCandHiBar = 0
+var float devCandLo = na
+var int devCandLoBar = 0
+var int[] pzBars = array.new_int()
+var float[] pzPrices = array.new_float()
+fCol(int s) => s == 1 ? color.rgb(41, 98, 255) : s == 2 ? color.rgb(255, 82, 82) : s == 3 ? color.rgb(129, 199, 132) : s == 4 ? color.rgb(255, 183, 77) : color.gray
+
+// ── runの更新 ──
+if active and side != runSide
+    if runSide == 1 and runLen >= confBars and (edgeOk or (runExtBar > runStart and runExtBar < runEnd))
+        if na(pendHi) or runExt > pendHi
+            pendHi := runExt
+            pendHiBar := runExtBar
+    if runSide == -1 and runLen >= confBars and (edgeOk or (runExtBar > runStart and runExtBar < runEnd))
+        if na(pendLo) or runExt < pendLo
+            pendLo := runExt
+            pendLoBar := runExtBar
+    runSide := side
+    runLen := side != 0 ? 1 : 0
+    runStart := bar_index
+    runEnd := bar_index
+    runExt := side == 1 ? swHi : side == -1 ? swLo : na
+    runExtBar := bar_index
+else if active and side != 0
+    runLen += 1
+    runEnd := bar_index
+    if runSide == 1 and swHi > runExt
+        runExt := swHi
+        runExtBar := bar_index
+    if runSide == -1 and swLo < runExt
+        runExt := swLo
+        runExtBar := bar_index
+
+// ── 確定判定 ──
+int smaType = 0
+float smaPrice = na
+int smaBar = 0
+if active and runSide == 1 and runLen == confBars and not na(pendLo)
+    smaType := -1
+    smaPrice := pendLo
+    smaBar := pendLoBar
+    pendLo := na
+if active and runSide == -1 and runLen == confBars and not na(pendHi)
+    smaType := 1
+    smaPrice := pendHi
+    smaBar := pendHiBar
+    pendHi := na
+float pivHiVal = ta.pivothigh(swHi, pivLen, pivLen)
+float pivLoVal = ta.pivotlow(swLo, pivLen, pivLen)
+int pivType = not na(pivHiVal) ? 1 : not na(pivLoVal) ? -1 : 0
+float pivPrice = pivType == 1 ? pivHiVal : pivType == -1 ? pivLoVal : na
+int pivBar = bar_index - pivLen
+int devType = 0
+float devPrice = na
+int devBar = 0
+float atrPctRaw = ta.atr(atrLen) / close * 100
+float devPctEff = devMode == "自動（ATR）" ? nz(atrPctRaw * atrMult, devPct) : devPct
+if active and zzMode == "反転幅％"
+    if na(devCandHi) or swHi > devCandHi
+        devCandHi := swHi
+        devCandHiBar := bar_index
+    if na(devCandLo) or swLo < devCandLo
+        devCandLo := swLo
+        devCandLoBar := bar_index
+    if devDir == 1 and swLo <= devCandHi * (1 - devPctEff / 100)
+        devType := 1
+        devPrice := devCandHi
+        devBar := devCandHiBar
+        devDir := -1
+        devCandLo := swLo
+        devCandLoBar := bar_index
+    else if devDir == -1 and swHi >= devCandLo * (1 + devPctEff / 100)
+        devType := -1
+        devPrice := devCandLo
+        devBar := devCandLoBar
+        devDir := 1
+        devCandHi := swHi
+        devCandHiBar := bar_index
+    else if devDir == 0 and not na(devCandHi) and not na(devCandLo) and swLo <= devCandHi * (1 - devPctEff / 100)
+        devType := 1
+        devPrice := devCandHi
+        devBar := devCandHiBar
+        devDir := -1
+        devCandLo := swLo
+        devCandLoBar := bar_index
+    else if devDir == 0 and not na(devCandHi) and not na(devCandLo) and swHi >= devCandLo * (1 + devPctEff / 100)
+        devType := -1
+        devPrice := devCandLo
+        devBar := devCandLoBar
+        devDir := 1
+        devCandHi := swHi
+        devCandHiBar := bar_index
+int confirmType = not active ? 0 : zzMode == "SMA基準" ? smaType : zzMode == "ピボット" ? pivType : devType
+float confirmPrice = zzMode == "SMA基準" ? smaPrice : zzMode == "ピボット" ? pivPrice : devPrice
+int confirmBar = zzMode == "SMA基準" ? smaBar : zzMode == "ピボット" ? pivBar : devBar
+
+// ── 価格ZigZag（元版と同一） ──
+if confirmType != 0 and showPriceZZ and zzMode == "SMA基準"
+    int pzN = array.size(pzPrices)
+    if pzN >= 1
+        line.new(array.get(pzBars, pzN - 1), array.get(pzPrices, pzN - 1), confirmBar, confirmPrice, xloc=xloc.bar_index, color=color.gray, width=1)
+    array.push(pzBars, confirmBar)
+    array.push(pzPrices, confirmPrice)
+
+// ── 確定した点の処理（元版と同一ロジック） ──
+if confirmType != 0
+    int ptN = array.size(ptBars)
+    bool sameType = ptN > 0 and confirmType == lastPtType
+    bool moreExtreme = sameType and ((confirmType == 1 and confirmPrice > array.get(ptPrices, ptN - 1)) or (confirmType == -1 and confirmPrice < array.get(ptPrices, ptN - 1)))
+    bool doProcess = not sameType or moreExtreme
+    bool isNewPoint = not sameType
+    if doProcess and moreExtreme
+        array.set(ptBars, ptN - 1, confirmBar)
+        array.set(ptPrices, ptN - 1, confirmPrice)
+        array.set(ptTimes, ptN - 1, time[bar_index - confirmBar])
+    if doProcess and isNewPoint
+        array.push(ptBars, confirmBar)
+        array.push(ptPrices, confirmPrice)
+        array.push(ptTimes, time[bar_index - confirmBar])
+        array.push(ptSeg, 0)
+        array.push(ptState, 0)
+        array.push(ptWarn, 0)
+        lastPtType := confirmType
+    if doProcess
+        genExt := na
+        if isNewPoint and confirmType == 1
+            prevHi := lastHi
+        if isNewPoint and confirmType == -1
+            prevLo := lastLo
+        lastHi := confirmType == 1 ? confirmPrice : lastHi
+        lastLo := confirmType == -1 ? confirmPrice : lastLo
+        flagHi := confirmType == 1 ? true : flagHi
+        flagLo := confirmType == -1 ? true : flagLo
+        int nP = array.size(ptBars)
+        int hiT = nP >= 2 ? array.get(ptTimes, lastPtType == 1 ? nP - 1 : nP - 2) : na
+        int loT = nP >= 2 ? array.get(ptTimes, lastPtType == 1 ? nP - 2 : nP - 1) : na
+        int thisT = time[bar_index - confirmBar]
+        if state == 1 and confirmType == 1 and (na(boxHi) or confirmPrice > boxHi)
+            boxHi := confirmPrice
+            boxLo := lastLo
+            boxHiT := thisT
+            boxLoT := loT
+            boxPrevHi := prevHi
+            boxPrevLo := prevLo
+            watchLo := na
+        if state == 1 and confirmType == -1
+            bool watchBreakDn = not na(watchLo) and confirmPrice < watchLo
+            if watchBreakDn
+                if boxMode == "全部" and not (colorMode == "グレー1色" and hideBoxGray) and not na(boxHi) and not na(boxHiT) and not na(boxLoT)
+                    box.new(math.min(boxHiT, boxLoT), boxHi, time, boxLo, xloc=xloc.bar_time, border_color=color.new(colorMode == "グレー1色" ? color.gray : fCol(1), 100), bgcolor=color.new(colorMode == "グレー1色" ? color.gray : fCol(1), 85))
+                state := 2
+                boxHi := lastHi
+                boxLo := confirmPrice
+                boxHiT := hiT
+                boxLoT := thisT
+                boxPrevHi := prevHi
+                boxPrevLo := prevLo
+                watchLo := na
+                watchHi := na
+            else if na(boxLo) or confirmPrice < boxLo
+                if na(watchLo) or confirmPrice < watchLo
+                    watchLo := confirmPrice
+        if state == 2 and confirmType == -1 and (na(boxLo) or confirmPrice < boxLo)
+            boxLo := confirmPrice
+            boxHi := lastHi
+            boxLoT := thisT
+            boxHiT := hiT
+            boxPrevHi := prevHi
+            boxPrevLo := prevLo
+            watchHi := na
+        if state == 2 and confirmType == 1
+            bool watchBreakUp = not na(watchHi) and confirmPrice > watchHi
+            if watchBreakUp
+                if boxMode == "全部" and not (colorMode == "グレー1色" and hideBoxGray) and not na(boxHi) and not na(boxHiT) and not na(boxLoT)
+                    box.new(math.min(boxHiT, boxLoT), boxHi, time, boxLo, xloc=xloc.bar_time, border_color=color.new(colorMode == "グレー1色" ? color.gray : fCol(2), 100), bgcolor=color.new(colorMode == "グレー1色" ? color.gray : fCol(2), 85))
+                state := 1
+                boxHi := confirmPrice
+                boxLo := lastLo
+                boxHiT := thisT
+                boxLoT := loT
+                boxPrevHi := prevHi
+                boxPrevLo := prevLo
+                watchHi := na
+                watchLo := na
+            else if na(boxHi) or confirmPrice > boxHi
+                if na(watchHi) or confirmPrice > watchHi
+                    watchHi := confirmPrice
+        if flagHi and flagLo and not na(evalHi) and not na(evalLo) and state == 0
+            bool hh = lastHi > evalHi
+            bool hl = lastLo > evalLo
+            bool lh = lastHi < evalHi
+            bool ll = lastLo < evalLo
+            if hh and hl
+                state := 1
+            if lh and ll
+                state := 2
+            if state == 1 or state == 2
+                boxHi := lastHi
+                boxLo := lastLo
+                boxHiT := hiT
+                boxLoT := loT
+                boxPrevHi := prevHi
+                boxPrevLo := prevLo
+        if flagHi and flagLo
+            evalHi := lastHi
+            evalLo := lastLo
+            flagHi := false
+            flagLo := false
+        array.set(ptState, array.size(ptState) - 1, state)
+        array.set(ptWarn, array.size(ptWarn) - 1, math.max(array.get(ptWarn, array.size(ptWarn) - 1), (not na(watchLo) or not na(watchHi)) ? 1 : 0))
+        if isNewPoint and array.size(ptBars) >= 3
+            int n = array.size(ptBars)
+            int own = array.get(ptState, n - 2)
+            int effState = colorTiming == "従来（描画時点）" ? state : own != 0 ? own : state
+            array.set(ptSeg, n - 2, effState)
+            color segColor = colorMode == "グレー1色" ? color.gray : fCol(effState)
+            line.new(array.get(ptBars, n - 3), array.get(ptPrices, n - 3), array.get(ptBars, n - 2), array.get(ptPrices, n - 2), xloc=xloc.bar_index, color=segColor, width=2, style=warnDash and array.get(ptWarn, n - 2) == 1 and not (colorMode == "グレー1色" and solidGray) ? line.style_dashed : line.style_solid)
+
+// ── FVG（元版と同一表示。本数カウントだけ全走査→カウンタ化） ──
+var box[] fvgBoxArr = array.new_box()
+var float[] fvgTopArr = array.new_float()
+var float[] fvgBotArr = array.new_float()
+var int[] fvgDirArr = array.new_int()
+var bool[] fvgUsedArr = array.new_bool()
+var int fvgBullCnt = 0
+var int fvgBearCnt = 0
+float fvgAtr = ta.atr(14)
+bool fvgBullOk = showFvg and low[1] > high[3] and (fvgMinAtr <= 0 or low[1] - high[3] >= fvgMinAtr * fvgAtr)
+bool fvgBearOk = showFvg and high[1] < low[3] and (fvgMinAtr <= 0 or low[3] - high[1] >= fvgMinAtr * fvgAtr)
+if fvgBullOk
+    array.push(fvgBoxArr, box.new(time[2], low[1], time, high[3], xloc=xloc.bar_time, extend=extend.right, border_color=color.new(color.white, 100), bgcolor=fvgBullCol))
+    array.push(fvgTopArr, low[1])
+    array.push(fvgBotArr, high[3])
+    array.push(fvgDirArr, 1)
+    array.push(fvgUsedArr, false)
+    fvgBullCnt += 1
+if fvgBearOk
+    array.push(fvgBoxArr, box.new(time[2], low[3], time, high[1], xloc=xloc.bar_time, extend=extend.right, border_color=color.new(color.white, 100), bgcolor=fvgBearCol))
+    array.push(fvgTopArr, low[3])
+    array.push(fvgBotArr, high[1])
+    array.push(fvgDirArr, -1)
+    array.push(fvgUsedArr, false)
+    fvgBearCnt += 1
+if fvgBullOk or fvgBearOk
+    int pushDir = fvgBullOk ? 1 : -1
+    int cntP = pushDir == 1 ? fvgBullCnt : fvgBearCnt
+    while cntP > fvgMax
+        int idxP = array.indexof(fvgDirArr, pushDir)
+        box.delete(array.get(fvgBoxArr, idxP))
+        array.remove(fvgBoxArr, idxP)
+        array.remove(fvgTopArr, idxP)
+        array.remove(fvgBotArr, idxP)
+        array.remove(fvgDirArr, idxP)
+        array.remove(fvgUsedArr, idxP)
+        cntP -= 1
+    if pushDir == 1
+        fvgBullCnt := cntP
+    else
+        fvgBearCnt := cntP
+int fvgN = array.size(fvgBoxArr)
+if fvgN > 0
+    for i = 0 to fvgN - 1
+        if not array.get(fvgUsedArr, i)
+            bool fvgTouched = array.get(fvgDirArr, i) == 1 ? low <= array.get(fvgTopArr, i) : high >= array.get(fvgBotArr, i)
+            if fvgTouched
+                array.set(fvgUsedArr, i, true)
+if barstate.islast and array.size(fvgBoxArr) > 0
+    for j = 0 to array.size(fvgBoxArr) - 1
+        bool fvgOverlap = not na(boxHi) and not na(boxLo) and array.get(fvgTopArr, j) >= boxLo and array.get(fvgBotArr, j) <= boxHi
+        bool fvgShow = fvgMode == "一つ一つ（通し）" or fvgOverlap
+        box.set_bgcolor(array.get(fvgBoxArr, j), fvgShow ? (array.get(fvgDirArr, j) == 1 ? (array.get(fvgUsedArr, j) ? fvgBullUsedCol : fvgBullCol) : (array.get(fvgUsedArr, j) ? fvgBearUsedCol : fvgBearCol)) : color.new(color.white, 100))
+
+// ── 候補点（早め表示用） ──
+int pendType = not na(pendHi) and (na(pendLo) or pendHiBar > pendLoBar) ? 1 : not na(pendLo) ? -1 : 0
+float pendPrice = pendType == 1 ? pendHi : pendType == -1 ? pendLo : na
+int pendBar = pendType == 1 ? pendHiBar : pendType == -1 ? pendLoBar : 0
+int liveType = runLen >= 2 ? runSide : 0
+int smaCandType = liveType != 0 ? liveType : pendType
+float smaCandPrice = liveType != 0 ? runExt : pendPrice
+int smaCandBar = liveType != 0 ? runExtBar : pendBar
+if zzMode != "SMA基準" and lastPtType == 1 and (na(genExt) or swLo < genExt)
+    genExt := swLo
+    genExtBar := bar_index
+if zzMode != "SMA基準" and lastPtType == -1 and (na(genExt) or swHi > genExt)
+    genExt := swHi
+    genExtBar := bar_index
+int genCandType = zzMode == "SMA基準" or na(genExt) or lastPtType == 0 ? 0 : lastPtType == 1 ? -1 : 1
+int candType = zzMode == "SMA基準" ? smaCandType : genCandType
+float candPrice = zzMode == "SMA基準" ? smaCandPrice : genExt
+int candBar = zzMode == "SMA基準" ? smaCandBar : genExtBar
+int ptN2 = array.size(ptBars)
+float lastPrice = ptN2 > 0 ? array.get(ptPrices, ptN2 - 1) : na
+bool candValid = false
+int fromBar = 0
+float fromPrice = na
+if candType != 0 and ptN2 >= 1 and not na(candPrice) and candType != lastPtType
+    candValid := true
+    fromBar := array.get(ptBars, ptN2 - 1)
+    fromPrice := lastPrice
+if candType != 0 and ptN2 >= 2 and not na(candPrice) and candType == lastPtType and ((candType == 1 and candPrice > lastPrice) or (candType == -1 and candPrice < lastPrice))
+    candValid := true
+    fromBar := array.get(ptBars, ptN2 - 2)
+    fromPrice := array.get(ptPrices, ptN2 - 2)
+
+// ── ここから描画は最終バーだけ（元版は全バーで delete/new していたが、残るのは最後の1組だけなので表示は同一） ──
+int nL = array.size(ptBars)
+bool hasLv = nL >= 2
+int hiIdx = lastPtType == 1 ? nL - 1 : nL - 2
+int loIdx = lastPtType == 1 ? nL - 2 : nL - 1
+int hiBar = hasLv ? array.get(ptBars, hiIdx) : 0
+float hiPrice = hasLv ? array.get(ptPrices, hiIdx) : na
+int loBar = hasLv ? array.get(ptBars, loIdx) : 0
+float loPrice = hasLv ? array.get(ptPrices, loIdx) : na
+int hiSeg = hasLv ? array.get(ptSeg, hiIdx) : 0
+int loSeg = hasLv ? array.get(ptSeg, loIdx) : 0
+int hiState = hiSeg != 0 ? hiSeg : state
+int loState = loSeg != 0 ? loSeg : state
+color hiColor = colorMode == "グレー1色" ? color.gray : fCol(hiState)
+color loColor = colorMode == "グレー1色" ? color.gray : fCol(loState)
+int hiTime = hasLv ? array.get(ptTimes, hiIdx) : na
+int loTime = hasLv ? array.get(ptTimes, loIdx) : na
+color fillBase = colorMode == "グレー1色" ? color.gray : fCol(state)
+bool fibOk = showFib and (state == 1 or state == 2) and not na(boxHi) and not na(boxLo) and not na(boxHiT) and not na(boxLoT)
+float fibRng = fibOk ? boxHi - boxLo : na
+float fibP1 = state == 1 ? boxHi - fibVal1 / 100 * fibRng : boxLo + fibVal1 / 100 * fibRng
+float fibP2 = state == 1 ? boxHi - fibVal2 / 100 * fibRng : boxLo + fibVal2 / 100 * fibRng
+float fibP3 = state == 1 ? boxHi - fibVal3 / 100 * fibRng : boxLo + fibVal3 / 100 * fibRng
+float fibP4 = state == 1 ? boxHi - fibVal4 / 100 * fibRng : boxLo + fibVal4 / 100 * fibRng
+float fibP5 = state == 1 ? boxHi - fibVal5 / 100 * fibRng : boxLo + fibVal5 / 100 * fibRng
+float fibP6 = state == 1 ? boxHi - fibVal6 / 100 * fibRng : boxLo + fibVal6 / 100 * fibRng
+float fibP7 = state == 1 ? boxHi - fibVal7 / 100 * fibRng : boxLo + fibVal7 / 100 * fibRng
+float fibP8 = state == 1 ? boxHi - fibVal8 / 100 * fibRng : boxLo + fibVal8 / 100 * fibRng
+float fibP9 = state == 1 ? boxHi - fibVal9 / 100 * fibRng : boxLo + fibVal9 / 100 * fibRng
+int fibX1 = fibOk ? math.min(boxHiT, boxLoT) : na
+
+var line earlyLine = na
+var line lvlHi = na
+var line lvlLo = na
+var box liveBox = na
+var line fibL1 = na
+var line fibL2 = na
+var line fibL3 = na
+var line fibL4 = na
+var line fibL5 = na
+var line fibL6 = na
+var line fibL7 = na
+var line fibL8 = na
+var line fibL9 = na
+var label fibT1 = na
+var label fibT2 = na
+var label fibT3 = na
+var label fibT4 = na
+var label fibT5 = na
+var label fibT6 = na
+var label fibT7 = na
+var label fibT8 = na
+var label fibT9 = na
+if barstate.islast
+    line.delete(earlyLine)
+    earlyLine := earlyMode and candValid ? line.new(fromBar, fromPrice, candBar, candPrice, xloc=xloc.bar_index, color=color.gray, style=line.style_dashed, width=2) : na
+    line.delete(lvlHi)
+    line.delete(lvlLo)
+    lvlHi := hasLv and bar_index > hiBar ? line.new(hiTime, hiPrice, time, hiPrice, xloc=xloc.bar_time, color=hiColor, style=line.style_dotted, width=2) : na
+    lvlLo := hasLv and bar_index > loBar ? line.new(loTime, loPrice, time, loPrice, xloc=xloc.bar_time, color=loColor, style=line.style_dotted, width=2) : na
+    box.delete(liveBox)
+    liveBox := (state == 1 or state == 2) and not (colorMode == "グレー1色" and hideBoxGray) and not na(boxHi) and not na(boxLo) and not na(boxHiT) and not na(boxLoT) ? box.new(math.min(boxHiT, boxLoT), boxHi, time, boxLo, xloc=xloc.bar_time, border_color=color.new(fillBase, 100), bgcolor=color.new(fillBase, 85)) : na
+    line.delete(fibL1)
+    line.delete(fibL2)
+    line.delete(fibL3)
+    line.delete(fibL4)
+    line.delete(fibL5)
+    line.delete(fibL6)
+    line.delete(fibL7)
+    line.delete(fibL8)
+    line.delete(fibL9)
+    label.delete(fibT1)
+    label.delete(fibT2)
+    label.delete(fibT3)
+    label.delete(fibT4)
+    label.delete(fibT5)
+    label.delete(fibT6)
+    label.delete(fibT7)
+    label.delete(fibT8)
+    label.delete(fibT9)
+    fibL1 := fibOk and fibUse1 ? line.new(fibX1, fibP1, time, fibP1, xloc=xloc.bar_time, style=line.style_dotted, color=fibCol1) : na
+    fibL2 := fibOk and fibUse2 ? line.new(fibX1, fibP2, time, fibP2, xloc=xloc.bar_time, style=line.style_dotted, color=fibCol2) : na
+    fibL3 := fibOk and fibUse3 ? line.new(fibX1, fibP3, time, fibP3, xloc=xloc.bar_time, style=line.style_dotted, color=fibCol3) : na
+    fibL4 := fibOk and fibUse4 ? line.new(fibX1, fibP4, time, fibP4, xloc=xloc.bar_time, style=line.style_dotted, color=fibCol4) : na
+    fibL5 := fibOk and fibUse5 ? line.new(fibX1, fibP5, time, fibP5, xloc=xloc.bar_time, style=line.style_dotted, color=fibCol5) : na
+    fibL6 := fibOk and fibUse6 ? line.new(fibX1, fibP6, time, fibP6, xloc=xloc.bar_time, style=line.style_dotted, color=fibCol6) : na
+    fibL7 := fibOk and fibUse7 ? line.new(fibX1, fibP7, time, fibP7, xloc=xloc.bar_time, style=line.style_dotted, color=fibCol7) : na
+    fibL8 := fibOk and fibUse8 ? line.new(fibX1, fibP8, time, fibP8, xloc=xloc.bar_time, style=line.style_dotted, color=fibCol8) : na
+    fibL9 := fibOk and fibUse9 ? line.new(fibX1, fibP9, time, fibP9, xloc=xloc.bar_time, style=line.style_dotted, color=fibCol9) : na
+    fibT1 := fibOk and fibUse1 ? label.new(time + lblShiftMs, fibP1, str.tostring(fibVal1, "#.##"), xloc=xloc.bar_time, style=label.style_none, textcolor=fibCol1, size=fibTxtSize) : na
+    fibT2 := fibOk and fibUse2 ? label.new(time + lblShiftMs, fibP2, str.tostring(fibVal2, "#.##"), xloc=xloc.bar_time, style=label.style_none, textcolor=fibCol2, size=fibTxtSize) : na
+    fibT3 := fibOk and fibUse3 ? label.new(time + lblShiftMs, fibP3, str.tostring(fibVal3, "#.##"), xloc=xloc.bar_time, style=label.style_none, textcolor=fibCol3, size=fibTxtSize) : na
+    fibT4 := fibOk and fibUse4 ? label.new(time + lblShiftMs, fibP4, str.tostring(fibVal4, "#.##"), xloc=xloc.bar_time, style=label.style_none, textcolor=fibCol4, size=fibTxtSize) : na
+    fibT5 := fibOk and fibUse5 ? label.new(time + lblShiftMs, fibP5, str.tostring(fibVal5, "#.##"), xloc=xloc.bar_time, style=label.style_none, textcolor=fibCol5, size=fibTxtSize) : na
+    fibT6 := fibOk and fibUse6 ? label.new(time + lblShiftMs, fibP6, str.tostring(fibVal6, "#.##"), xloc=xloc.bar_time, style=label.style_none, textcolor=fibCol6, size=fibTxtSize) : na
+    fibT7 := fibOk and fibUse7 ? label.new(time + lblShiftMs, fibP7, str.tostring(fibVal7, "#.##"), xloc=xloc.bar_time, style=label.style_none, textcolor=fibCol7, size=fibTxtSize) : na
+    fibT8 := fibOk and fibUse8 ? label.new(time + lblShiftMs, fibP8, str.tostring(fibVal8, "#.##"), xloc=xloc.bar_time, style=label.style_none, textcolor=fibCol8, size=fibTxtSize) : na
+    fibT9 := fibOk and fibUse9 ? label.new(time + lblShiftMs, fibP9, str.tostring(fibVal9, "#.##"), xloc=xloc.bar_time, style=label.style_none, textcolor=fibCol9, size=fibTxtSize) : na
+
+// ── パネル用 f_state()：元版と同一ロジック。ただし元版の fsPts 配列は
+//    「最後の点」しか読まれないため、最後の価格＋個数カウンタに置換（等価・軽量） ──
+f_state() =>
+    float fsSma = ta.sma(close, smaLen)
+    float fsHi = priceMode == "ヒゲ込" ? high : math.max(open, close)
+    float fsLo = priceMode == "ヒゲ込" ? low : math.min(open, close)
+    int fsSide = low > fsSma ? 1 : high < fsSma ? -1 : 0
+    var int fsRunSide = 0
+    var int fsRunLen = 0
+    var int fsRunStart = 0
+    var int fsRunEnd = 0
+    var float fsRunExt = na
+    var int fsRunExtBar = 0
+    var float fsPendHi = na
+    var int fsPendHiBar = 0
+    var float fsPendLo = na
+    var int fsPendLoBar = 0
+    if fsSide != fsRunSide
+        if fsRunSide == 1 and fsRunLen >= confBars and (edgeOk or (fsRunExtBar > fsRunStart and fsRunExtBar < fsRunEnd))
+            if na(fsPendHi) or fsRunExt > fsPendHi
+                fsPendHi := fsRunExt
+                fsPendHiBar := fsRunExtBar
+        if fsRunSide == -1 and fsRunLen >= confBars and (edgeOk or (fsRunExtBar > fsRunStart and fsRunExtBar < fsRunEnd))
+            if na(fsPendLo) or fsRunExt < fsPendLo
+                fsPendLo := fsRunExt
+                fsPendLoBar := fsRunExtBar
+        fsRunSide := fsSide
+        fsRunLen := fsSide != 0 ? 1 : 0
+        fsRunStart := bar_index
+        fsRunEnd := bar_index
+        fsRunExt := fsSide == 1 ? fsHi : fsSide == -1 ? fsLo : na
+        fsRunExtBar := bar_index
+    else if fsSide != 0
+        fsRunLen += 1
+        fsRunEnd := bar_index
+        if fsRunSide == 1 and fsHi > fsRunExt
+            fsRunExt := fsHi
+            fsRunExtBar := bar_index
+        if fsRunSide == -1 and fsLo < fsRunExt
+            fsRunExt := fsLo
+            fsRunExtBar := bar_index
+    int fsSmaType = 0
+    float fsSmaPrice = na
+    if fsRunSide == 1 and fsRunLen == confBars and not na(fsPendLo)
+        fsSmaType := -1
+        fsSmaPrice := fsPendLo
+        fsPendLo := na
+    if fsRunSide == -1 and fsRunLen == confBars and not na(fsPendHi)
+        fsSmaType := 1
+        fsSmaPrice := fsPendHi
+        fsPendHi := na
+    float fsPivHi = ta.pivothigh(fsHi, pivLen, pivLen)
+    float fsPivLo = ta.pivotlow(fsLo, pivLen, pivLen)
+    int fsPivType = not na(fsPivHi) ? 1 : not na(fsPivLo) ? -1 : 0
+    float fsPivPrice = fsPivType == 1 ? fsPivHi : fsPivType == -1 ? fsPivLo : na
+    var int fsDevDir = 0
+    var float fsDevHi = na
+    var float fsDevLo = na
+    int fsDevType = 0
+    float fsDevPrice = na
+    float fsAtrPct = ta.atr(atrLen) / close * 100
+    float fsDevPctEff = devMode == "自動（ATR）" ? nz(fsAtrPct * atrMult, devPct) : devPct
+    if zzMode == "反転幅％"
+        if na(fsDevHi) or fsHi > fsDevHi
+            fsDevHi := fsHi
+        if na(fsDevLo) or fsLo < fsDevLo
+            fsDevLo := fsLo
+        if fsDevDir == 1 and fsLo <= fsDevHi * (1 - fsDevPctEff / 100)
+            fsDevType := 1
+            fsDevPrice := fsDevHi
+            fsDevDir := -1
+            fsDevLo := fsLo
+        else if fsDevDir == -1 and fsHi >= fsDevLo * (1 + fsDevPctEff / 100)
+            fsDevType := -1
+            fsDevPrice := fsDevLo
+            fsDevDir := 1
+            fsDevHi := fsHi
+        else if fsDevDir == 0 and not na(fsDevHi) and not na(fsDevLo) and fsLo <= fsDevHi * (1 - fsDevPctEff / 100)
+            fsDevType := 1
+            fsDevPrice := fsDevHi
+            fsDevDir := -1
+            fsDevLo := fsLo
+        else if fsDevDir == 0 and not na(fsDevHi) and not na(fsDevLo) and fsHi >= fsDevLo * (1 + fsDevPctEff / 100)
+            fsDevType := -1
+            fsDevPrice := fsDevLo
+            fsDevDir := 1
+            fsDevHi := fsHi
+    int fsType = zzMode == "SMA基準" ? fsSmaType : zzMode == "ピボット" ? fsPivType : fsDevType
+    float fsPrice = zzMode == "SMA基準" ? fsSmaPrice : zzMode == "ピボット" ? fsPivPrice : fsDevPrice
+    var float fsLastPrice = na
+    var int fsPtCount = 0
+    var int fsLastType = 0
+    var int fsState = 0
+    var float fsEvalHi = na
+    var float fsEvalLo = na
+    var float fsLastHi = na
+    var float fsLastLo = na
+    var bool fsFlagHi = false
+    var bool fsFlagLo = false
+    var float fsBoxHi = na
+    var float fsBoxLo = na
+    var float fsWatchLo = na
+    var float fsWatchHi = na
+    var float fsPrevHi = na
+    var float fsPrevLo = na
+    var float fsBoxPrevHi = na
+    var float fsBoxPrevLo = na
+    if fsType != 0
+        bool fsSame = fsPtCount > 0 and fsType == fsLastType
+        bool fsMore = fsSame and ((fsType == 1 and fsPrice > fsLastPrice) or (fsType == -1 and fsPrice < fsLastPrice))
+        bool fsDo = not fsSame or fsMore
+        if fsDo and fsMore
+            fsLastPrice := fsPrice
+        if fsDo and not fsSame
+            fsLastPrice := fsPrice
+            fsPtCount += 1
+            fsLastType := fsType
+        if fsDo
+            if not fsSame and fsType == 1
+                fsPrevHi := fsLastHi
+            if not fsSame and fsType == -1
+                fsPrevLo := fsLastLo
+            fsLastHi := fsType == 1 ? fsPrice : fsLastHi
+            fsLastLo := fsType == -1 ? fsPrice : fsLastLo
+            fsFlagHi := fsType == 1 ? true : fsFlagHi
+            fsFlagLo := fsType == -1 ? true : fsFlagLo
+            if fsState == 1 and fsType == 1 and (na(fsBoxHi) or fsPrice > fsBoxHi)
+                fsBoxHi := fsPrice
+                fsBoxLo := fsLastLo
+                fsBoxPrevHi := fsPrevHi
+                fsBoxPrevLo := fsPrevLo
+                fsWatchLo := na
+            if fsState == 1 and fsType == -1
+                bool fsWatchBreakDn = not na(fsWatchLo) and fsPrice < fsWatchLo
+                if fsWatchBreakDn
+                    fsState := 2
+                    fsBoxHi := fsLastHi
+                    fsBoxLo := fsPrice
+                    fsBoxPrevHi := fsPrevHi
+                    fsBoxPrevLo := fsPrevLo
+                    fsWatchLo := na
+                    fsWatchHi := na
+                else if na(fsBoxLo) or fsPrice < fsBoxLo
+                    if na(fsWatchLo) or fsPrice < fsWatchLo
+                        fsWatchLo := fsPrice
+            if fsState == 2 and fsType == -1 and (na(fsBoxLo) or fsPrice < fsBoxLo)
+                fsBoxLo := fsPrice
+                fsBoxHi := fsLastHi
+                fsBoxPrevHi := fsPrevHi
+                fsBoxPrevLo := fsPrevLo
+                fsWatchHi := na
+            if fsState == 2 and fsType == 1
+                bool fsWatchBreakUp = not na(fsWatchHi) and fsPrice > fsWatchHi
+                if fsWatchBreakUp
+                    fsState := 1
+                    fsBoxHi := fsPrice
+                    fsBoxLo := fsLastLo
+                    fsBoxPrevHi := fsPrevHi
+                    fsBoxPrevLo := fsPrevLo
+                    fsWatchHi := na
+                    fsWatchLo := na
+                else if na(fsBoxHi) or fsPrice > fsBoxHi
+                    if na(fsWatchHi) or fsPrice > fsWatchHi
+                        fsWatchHi := fsPrice
+            if fsFlagHi and fsFlagLo and not na(fsEvalHi) and not na(fsEvalLo) and fsState == 0
+                bool fsHh = fsLastHi > fsEvalHi
+                bool fsHl = fsLastLo > fsEvalLo
+                bool fsLh = fsLastHi < fsEvalHi
+                bool fsLl = fsLastLo < fsEvalLo
+                if fsHh and fsHl
+                    fsState := 1
+                if fsLh and fsLl
+                    fsState := 2
+                if fsState == 1 or fsState == 2
+                    fsBoxHi := fsLastHi
+                    fsBoxLo := fsLastLo
+                    fsBoxPrevHi := fsPrevHi
+                    fsBoxPrevLo := fsPrevLo
+            if fsFlagHi and fsFlagLo
+                fsEvalHi := fsLastHi
+                fsEvalLo := fsLastLo
+                fsFlagHi := false
+                fsFlagLo := false
+    var int fsNeg = 0
+    var float fsPrevBoxHi = na
+    var float fsPrevBoxLo = na
+    fsNeg := (not na(fsBoxHi) and fsBoxHi != fsPrevBoxHi) or (not na(fsBoxLo) and fsBoxLo != fsPrevBoxLo) ? 0 : fsNeg
+    fsNeg := fsState == 1 and not na(fsBoxLo) and low < fsBoxLo ? 1 : fsState == 2 and not na(fsBoxHi) and high > fsBoxHi ? 1 : fsNeg
+    fsPrevBoxHi := fsBoxHi
+    fsPrevBoxLo := fsBoxLo
+    int fsDisp = fsState == 1 and not na(fsBoxLo) and low < fsBoxLo ? 3 : fsState == 2 and not na(fsBoxHi) and high > fsBoxHi ? 4 : fsState
+    float fsRange = not na(fsBoxHi) and not na(fsBoxLo) ? fsBoxHi - fsBoxLo : na
+    float fsFib = fsState == 1 and not na(fsRange) and fsRange > 0 ? (fsBoxHi - close) / fsRange : fsState == 2 and not na(fsRange) and fsRange > 0 ? (close - fsBoxLo) / fsRange : na
+    [fsDisp, fsFib, fsNeg, fsBoxHi, fsBoxLo]
+[st5, fb5, ng5, bxH5, bxL5] = request.security(syminfo.tickerid, pnlTf1, f_state(), calc_bars_count=10000)
+[st15, fb15, ng15, bxH15, bxL15] = request.security(syminfo.tickerid, pnlTf2, f_state(), calc_bars_count=10000)
+[st60, fb60, ng60, bxH60, bxL60] = request.security(syminfo.tickerid, pnlTf3, f_state(), calc_bars_count=10000)
+[st240, fb240, ng240, bxH240, bxL240] = request.security(syminfo.tickerid, pnlTf4, f_state(), calc_bars_count=10000)
+[stD, fbD, ngD, bxHD, bxLD] = request.security(syminfo.tickerid, pnlTf5, f_state(), calc_bars_count=10000)
+// MTF1/MTF2: パネル時間足と同一なら上の結果を使い回す（元版は二重計算していた）
+[uDisp, uFibX, uNeg, uHi, uLo] = if utfTf == pnlTf1
+    [st5, fb5, ng5, bxH5, bxL5]
+else if utfTf == pnlTf2
+    [st15, fb15, ng15, bxH15, bxL15]
+else if utfTf == pnlTf3
+    [st60, fb60, ng60, bxH60, bxL60]
+else if utfTf == pnlTf4
+    [st240, fb240, ng240, bxH240, bxL240]
+else if utfTf == pnlTf5
+    [stD, fbD, ngD, bxHD, bxLD]
+else
+    request.security(syminfo.tickerid, utfTf, f_state(), calc_bars_count=10000)
+[u2Disp, u2FibX, u2Neg, u2Hi, u2Lo] = if utf2Tf == pnlTf1
+    [st5, fb5, ng5, bxH5, bxL5]
+else if utf2Tf == pnlTf2
+    [st15, fb15, ng15, bxH15, bxL15]
+else if utf2Tf == pnlTf3
+    [st60, fb60, ng60, bxH60, bxL60]
+else if utf2Tf == pnlTf4
+    [st240, fb240, ng240, bxH240, bxL240]
+else if utf2Tf == pnlTf5
+    [stD, fbD, ngD, bxHD, bxLD]
+else if utf2Tf == utfTf
+    [uDisp, uFibX, uNeg, uHi, uLo]
+else
+    request.security(syminfo.tickerid, utf2Tf, f_state(), calc_bars_count=10000)
+f_tfShort(string tf) => tf == "D" or tf == "1D" or tf == "1440" ? "D" : tf == "W" or tf == "1W" ? "W" : tf == "M" or tf == "1M" ? "M" : not na(str.tonumber(tf)) and str.tonumber(tf) % 60 == 0 ? str.tostring(int(str.tonumber(tf) / 60)) + "H" : not na(str.tonumber(tf)) ? str.tostring(int(str.tonumber(tf))) + "m" : tf
+var line uLn1 = na
+var line uLn2 = na
+var line uLn3 = na
+var line uLn4 = na
+var label uTx1 = na
+var label uTx2 = na
+var label uTx3 = na
+var label uTx4 = na
+var int utfT0 = time
+var line uLn0 = na
+var line uLn5 = na
+var label uTx0 = na
+var label uTx5 = na
+if barstate.islast
+    line.delete(uLn1)
+    line.delete(uLn2)
+    line.delete(uLn3)
+    line.delete(uLn4)
+    label.delete(uTx1)
+    label.delete(uTx2)
+    label.delete(uTx3)
+    label.delete(uTx4)
+    line.delete(uLn0)
+    line.delete(uLn5)
+    label.delete(uTx0)
+    label.delete(uTx5)
+    int uState = uDisp == 1 or uDisp == 3 ? 1 : uDisp == 2 or uDisp == 4 ? 2 : 0
+    float uRng = uHi - uLo
+    bool uOk = showUtf and uState != 0 and not na(uRng) and uRng > 0
+    float uP1 = uState == 1 ? uHi - 38.2 / 100 * uRng : uLo + 38.2 / 100 * uRng
+    float uP2 = uState == 1 ? uHi - 50.0 / 100 * uRng : uLo + 50.0 / 100 * uRng
+    float uP3 = uState == 1 ? uHi - 61.8 / 100 * uRng : uLo + 61.8 / 100 * uRng
+    float uP4 = uState == 1 ? uHi - 78.6 / 100 * uRng : uLo + 78.6 / 100 * uRng
+    float uP0 = uState == 1 ? uHi - 23.6 / 100 * uRng : uLo + 23.6 / 100 * uRng
+    float uP5 = uState == 1 ? uHi - 88.6 / 100 * uRng : uLo + 88.6 / 100 * uRng
+    uLn1 := uOk and utfUse1 ? line.new(utfT0, uP1, time, uP1, xloc=xloc.bar_time, style=line.style_dashed, color=utfCol) : na
+    uLn2 := uOk and utfUse2 ? line.new(utfT0, uP2, time, uP2, xloc=xloc.bar_time, style=line.style_dashed, color=utfCol) : na
+    uLn3 := uOk and utfUse3 ? line.new(utfT0, uP3, time, uP3, xloc=xloc.bar_time, style=line.style_dashed, color=utfCol) : na
+    uLn4 := uOk and utfUse4 ? line.new(utfT0, uP4, time, uP4, xloc=xloc.bar_time, style=line.style_dashed, color=utfCol) : na
+    uTx1 := uOk and utfUse1 ? label.new(time + lblShiftMs, uP1, f_tfShort(utfTf) + " 38.2", xloc=xloc.bar_time, style=label.style_none, textcolor=utfCol, size=utfTxtSize) : na
+    uTx2 := uOk and utfUse2 ? label.new(time + lblShiftMs, uP2, f_tfShort(utfTf) + " 50", xloc=xloc.bar_time, style=label.style_none, textcolor=utfCol, size=utfTxtSize) : na
+    uTx3 := uOk and utfUse3 ? label.new(time + lblShiftMs, uP3, f_tfShort(utfTf) + " 61.8", xloc=xloc.bar_time, style=label.style_none, textcolor=utfCol, size=utfTxtSize) : na
+    uTx4 := uOk and utfUse4 ? label.new(time + lblShiftMs, uP4, f_tfShort(utfTf) + " 78.6", xloc=xloc.bar_time, style=label.style_none, textcolor=utfCol, size=utfTxtSize) : na
+    uLn0 := uOk and utfUse0 ? line.new(utfT0, uP0, time, uP0, xloc=xloc.bar_time, style=line.style_dashed, color=utfCol) : na
+    uLn5 := uOk and utfUse5 ? line.new(utfT0, uP5, time, uP5, xloc=xloc.bar_time, style=line.style_dashed, color=utfCol) : na
+    uTx0 := uOk and utfUse0 ? label.new(time + lblShiftMs, uP0, f_tfShort(utfTf) + " 23.6", xloc=xloc.bar_time, style=label.style_none, textcolor=utfCol, size=utfTxtSize) : na
+    uTx5 := uOk and utfUse5 ? label.new(time + lblShiftMs, uP5, f_tfShort(utfTf) + " 88.6", xloc=xloc.bar_time, style=label.style_none, textcolor=utfCol, size=utfTxtSize) : na
+var line vLn1 = na
+var line vLn2 = na
+var line vLn3 = na
+var line vLn4 = na
+var line vLn5 = na
+var line vLn6 = na
+var label vTx1 = na
+var label vTx2 = na
+var label vTx3 = na
+var label vTx4 = na
+var label vTx5 = na
+var label vTx6 = na
+if barstate.islast
+    line.delete(vLn1)
+    line.delete(vLn2)
+    line.delete(vLn3)
+    line.delete(vLn4)
+    line.delete(vLn5)
+    line.delete(vLn6)
+    label.delete(vTx1)
+    label.delete(vTx2)
+    label.delete(vTx3)
+    label.delete(vTx4)
+    label.delete(vTx5)
+    label.delete(vTx6)
+    int u2State = u2Disp == 1 or u2Disp == 3 ? 1 : u2Disp == 2 or u2Disp == 4 ? 2 : 0
+    float u2Rng = u2Hi - u2Lo
+    bool u2Ok = showUtf2 and u2State != 0 and not na(u2Rng) and u2Rng > 0
+    float vP1 = u2State == 1 ? u2Hi - 23.6 / 100 * u2Rng : u2Lo + 23.6 / 100 * u2Rng
+    float vP2 = u2State == 1 ? u2Hi - 38.2 / 100 * u2Rng : u2Lo + 38.2 / 100 * u2Rng
+    float vP3 = u2State == 1 ? u2Hi - 50.0 / 100 * u2Rng : u2Lo + 50.0 / 100 * u2Rng
+    float vP4 = u2State == 1 ? u2Hi - 61.8 / 100 * u2Rng : u2Lo + 61.8 / 100 * u2Rng
+    float vP5 = u2State == 1 ? u2Hi - 78.6 / 100 * u2Rng : u2Lo + 78.6 / 100 * u2Rng
+    float vP6 = u2State == 1 ? u2Hi - 88.6 / 100 * u2Rng : u2Lo + 88.6 / 100 * u2Rng
+    vLn1 := u2Ok and utf2Use1 ? line.new(utfT0, vP1, time, vP1, xloc=xloc.bar_time, style=line.style_dashed, color=utf2Col) : na
+    vLn2 := u2Ok and utf2Use2 ? line.new(utfT0, vP2, time, vP2, xloc=xloc.bar_time, style=line.style_dashed, color=utf2Col) : na
+    vLn3 := u2Ok and utf2Use3 ? line.new(utfT0, vP3, time, vP3, xloc=xloc.bar_time, style=line.style_dashed, color=utf2Col) : na
+    vLn4 := u2Ok and utf2Use4 ? line.new(utfT0, vP4, time, vP4, xloc=xloc.bar_time, style=line.style_dashed, color=utf2Col) : na
+    vLn5 := u2Ok and utf2Use5 ? line.new(utfT0, vP5, time, vP5, xloc=xloc.bar_time, style=line.style_dashed, color=utf2Col) : na
+    vLn6 := u2Ok and utf2Use6 ? line.new(utfT0, vP6, time, vP6, xloc=xloc.bar_time, style=line.style_dashed, color=utf2Col) : na
+    vTx1 := u2Ok and utf2Use1 ? label.new(time + lblShiftMs, vP1, f_tfShort(utf2Tf) + " 23.6", xloc=xloc.bar_time, style=label.style_none, textcolor=utf2Col, size=u2TxtSize) : na
+    vTx2 := u2Ok and utf2Use2 ? label.new(time + lblShiftMs, vP2, f_tfShort(utf2Tf) + " 38.2", xloc=xloc.bar_time, style=label.style_none, textcolor=utf2Col, size=u2TxtSize) : na
+    vTx3 := u2Ok and utf2Use3 ? label.new(time + lblShiftMs, vP3, f_tfShort(utf2Tf) + " 50", xloc=xloc.bar_time, style=label.style_none, textcolor=utf2Col, size=u2TxtSize) : na
+    vTx4 := u2Ok and utf2Use4 ? label.new(time + lblShiftMs, vP4, f_tfShort(utf2Tf) + " 61.8", xloc=xloc.bar_time, style=label.style_none, textcolor=utf2Col, size=u2TxtSize) : na
+    vTx5 := u2Ok and utf2Use5 ? label.new(time + lblShiftMs, vP5, f_tfShort(utf2Tf) + " 78.6", xloc=xloc.bar_time, style=label.style_none, textcolor=utf2Col, size=u2TxtSize) : na
+    vTx6 := u2Ok and utf2Use6 ? label.new(time + lblShiftMs, vP6, f_tfShort(utf2Tf) + " 88.6", xloc=xloc.bar_time, style=label.style_none, textcolor=utf2Col, size=u2TxtSize) : na
+f_stateTxt(int s) => s == 1 ? "上昇中" : s == 2 ? "下降中" : s == 3 ? "上昇否定中" : s == 4 ? "下降否定中" : "未判定"
+f_fibTxt(float f) => na(f) ? "—" : str.tostring(f, "0.00")
+f_fibCol(int s, int ng) => ng == 1 and (s == 1 or s == 3) ? color.rgb(255, 82, 82) : ng == 1 and (s == 2 or s == 4) ? color.rgb(41, 98, 255) : (panelTheme == "黒基調" ? color.white : color.black)
+fTxtCol(int s) => s == 3 or s == 4 ? color.black : color.white
+f_tfLabel(string tf) => tf == "D" or tf == "1D" ? "日足" : tf == "W" or tf == "1W" ? "週足" : tf == "M" or tf == "1M" ? "月足" : tf == "60" ? "1時間" : tf == "120" ? "2時間" : tf == "240" ? "4時間" : tf == "480" ? "8時間" : tf == "720" ? "12時間" : tf == "1440" ? "日足" : tf + "分"
+f_normTf(string tf) => tf == "D" or tf == "1440" ? "1D" : tf == "W" ? "1W" : tf == "M" ? "1M" : tf
+pnlTxtSize = panelSize == "極小" ? size.tiny : panelSize == "中" ? size.normal : panelSize == "大" ? size.large : size.small
+bool pnlDark = panelTheme == "黒基調"
+color pnlFrameBg = pnlDark ? color.new(color.black, 40) : color.new(color.white, 15)
+color pnlFrameBd = pnlDark ? color.new(color.gray, 50) : color.new(color.gray, 40)
+color pnlHeadTxt = pnlDark ? color.white : color.black
+color pnlLblOn = pnlDark ? color.white : color.black
+color pnlLblOff = pnlDark ? color.gray : color.rgb(110, 110, 110)
+var table pnl = table.new(position.top_right, 3, 8, bgcolor=pnlFrameBg, border_width=1, border_color=pnlFrameBd)
+if barstate.islast and showPanel
+    string modeTxt = zzMode == "SMA基準" ? "SMA基準" : zzMode == "ピボット" ? "ピボット " + str.tostring(pivLen) : (devMode == "自動（ATR）" ? "反転幅 ATR" : "反転幅 " + str.tostring(devPct) + "%")
+    string lb1 = f_tfLabel(pnlTf1) + (showUtf and f_normTf(utfTf) == f_normTf(pnlTf1) ? " M1" : "") + (showUtf2 and f_normTf(utf2Tf) == f_normTf(pnlTf1) ? " M2" : "")
+    string lb2 = f_tfLabel(pnlTf2) + (showUtf and f_normTf(utfTf) == f_normTf(pnlTf2) ? " M1" : "") + (showUtf2 and f_normTf(utf2Tf) == f_normTf(pnlTf2) ? " M2" : "")
+    string lb3 = f_tfLabel(pnlTf3) + (showUtf and f_normTf(utfTf) == f_normTf(pnlTf3) ? " M1" : "") + (showUtf2 and f_normTf(utf2Tf) == f_normTf(pnlTf3) ? " M2" : "")
+    string lb4 = f_tfLabel(pnlTf4) + (showUtf and f_normTf(utfTf) == f_normTf(pnlTf4) ? " M1" : "") + (showUtf2 and f_normTf(utf2Tf) == f_normTf(pnlTf4) ? " M2" : "")
+    string lb5 = f_tfLabel(pnlTf5) + (showUtf and f_normTf(utfTf) == f_normTf(pnlTf5) ? " M1" : "") + (showUtf2 and f_normTf(utf2Tf) == f_normTf(pnlTf5) ? " M2" : "")
+    bool m1In = showUtf and (f_normTf(utfTf) == f_normTf(pnlTf1) or f_normTf(utfTf) == f_normTf(pnlTf2) or f_normTf(utfTf) == f_normTf(pnlTf3) or f_normTf(utfTf) == f_normTf(pnlTf4) or f_normTf(utfTf) == f_normTf(pnlTf5))
+    bool m2In = showUtf2 and (f_normTf(utf2Tf) == f_normTf(pnlTf1) or f_normTf(utf2Tf) == f_normTf(pnlTf2) or f_normTf(utf2Tf) == f_normTf(pnlTf3) or f_normTf(utf2Tf) == f_normTf(pnlTf4) or f_normTf(utf2Tf) == f_normTf(pnlTf5))
+    bool m1Row = showUtf and not m1In
+    bool m2Row = showUtf2 and not m2In
+    table.clear(pnl, 0, 6, 2, 7)
+    table.cell(pnl, 0, 0, "方式", text_color=pnlHeadTxt, text_size=pnlTxtSize)
+    table.cell(pnl, 1, 0, modeTxt, text_color=pnlHeadTxt, text_size=pnlTxtSize)
+    table.cell(pnl, 2, 0, "Fib", text_color=pnlHeadTxt, text_size=pnlTxtSize)
+    table.cell(pnl, 0, 1, lb1, text_color=f_normTf(timeframe.period) == f_normTf(pnlTf1) ? pnlLblOn : pnlLblOff, text_size=pnlTxtSize)
+    table.cell(pnl, 1, 1, f_stateTxt(st5), text_color=fTxtCol(st5), bgcolor=fCol(st5), text_size=pnlTxtSize)
+    table.cell(pnl, 2, 1, f_fibTxt(fb5), text_color=f_fibCol(st5, ng5), text_size=pnlTxtSize)
+    table.cell(pnl, 0, 2, lb2, text_color=f_normTf(timeframe.period) == f_normTf(pnlTf2) ? pnlLblOn : pnlLblOff, text_size=pnlTxtSize)
+    table.cell(pnl, 1, 2, f_stateTxt(st15), text_color=fTxtCol(st15), bgcolor=fCol(st15), text_size=pnlTxtSize)
+    table.cell(pnl, 2, 2, f_fibTxt(fb15), text_color=f_fibCol(st15, ng15), text_size=pnlTxtSize)
+    table.cell(pnl, 0, 3, lb3, text_color=f_normTf(timeframe.period) == f_normTf(pnlTf3) ? pnlLblOn : pnlLblOff, text_size=pnlTxtSize)
+    table.cell(pnl, 1, 3, f_stateTxt(st60), text_color=fTxtCol(st60), bgcolor=fCol(st60), text_size=pnlTxtSize)
+    table.cell(pnl, 2, 3, f_fibTxt(fb60), text_color=f_fibCol(st60, ng60), text_size=pnlTxtSize)
+    table.cell(pnl, 0, 4, lb4, text_color=f_normTf(timeframe.period) == f_normTf(pnlTf4) ? pnlLblOn : pnlLblOff, text_size=pnlTxtSize)
+    table.cell(pnl, 1, 4, f_stateTxt(st240), text_color=fTxtCol(st240), bgcolor=fCol(st240), text_size=pnlTxtSize)
+    table.cell(pnl, 2, 4, f_fibTxt(fb240), text_color=f_fibCol(st240, ng240), text_size=pnlTxtSize)
+    table.cell(pnl, 0, 5, lb5, text_color=f_normTf(timeframe.period) == f_normTf(pnlTf5) ? pnlLblOn : pnlLblOff, text_size=pnlTxtSize)
+    table.cell(pnl, 1, 5, f_stateTxt(stD), text_color=fTxtCol(stD), bgcolor=fCol(stD), text_size=pnlTxtSize)
+    table.cell(pnl, 2, 5, f_fibTxt(fbD), text_color=f_fibCol(stD, ngD), text_size=pnlTxtSize)
+    if m1Row or m2Row
+        table.cell(pnl, 0, 6, m1Row ? "MTF1 " + f_tfLabel(utfTf) : "MTF2 " + f_tfLabel(utf2Tf), text_color=(m1Row ? f_normTf(utfTf) == f_normTf(timeframe.period) : f_normTf(utf2Tf) == f_normTf(timeframe.period)) ? pnlLblOn : pnlLblOff, text_size=pnlTxtSize)
+        table.cell(pnl, 1, 6, f_stateTxt(m1Row ? uDisp : u2Disp), text_color=fTxtCol(m1Row ? uDisp : u2Disp), bgcolor=fCol(m1Row ? uDisp : u2Disp), text_size=pnlTxtSize)
+        table.cell(pnl, 2, 6, f_fibTxt(m1Row ? uFibX : u2FibX), text_color=f_fibCol(m1Row ? uDisp : u2Disp, m1Row ? uNeg : u2Neg), text_size=pnlTxtSize)
+    if m1Row and m2Row
+        table.cell(pnl, 0, 7, "MTF2 " + f_tfLabel(utf2Tf), text_color=f_normTf(utf2Tf) == f_normTf(timeframe.period) ? pnlLblOn : pnlLblOff, text_size=pnlTxtSize)
+        table.cell(pnl, 1, 7, f_stateTxt(u2Disp), text_color=fTxtCol(u2Disp), bgcolor=fCol(u2Disp), text_size=pnlTxtSize)
+        table.cell(pnl, 2, 7, f_fibTxt(u2FibX), text_color=f_fibCol(u2Disp, u2Neg), text_size=pnlTxtSize)
+if barstate.islast and not showPanel
+    table.clear(pnl, 0, 0, 2, 7)
+
+// ── アラート条件 ──
+bool warnLoStart = not na(watchLo) and na(watchLo[1])
+bool warnHiStart = not na(watchHi) and na(watchHi[1])
+alertcondition(warnLoStart or warnHiStart, title="警告発生", message="警告発生 {{ticker}} {{interval}} Dow Theory ZigZag 4.3")
+alertcondition(state == 1 and state[1] == 2, title="青に反転", message="青に反転 {{ticker}} {{interval}} Dow Theory ZigZag 4.3")
+alertcondition(state == 2 and state[1] == 1, title="赤に反転", message="赤に反転 {{ticker}} {{interval}} Dow Theory ZigZag 4.3")
+alertcondition(state != 0 and state[1] == 0, title="色決定（初回判定）", message="色決定 {{ticker}} {{interval}} Dow Theory ZigZag 4.3")
