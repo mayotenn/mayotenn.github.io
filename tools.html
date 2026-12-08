@@ -1215,7 +1215,7 @@
   try{ alreadyBooted = !!sessionStorage.getItem("nbBooted"); }catch(e){}
   if (alreadyBooted){
     boot.style.display = "none"; boot.classList.add("done");
-    startTerm(); startTyping();
+    setTimeout(function(){ startTerm(); startTyping(); }, 0);
   } else if (reduced){
     bootLog.textContent = bootLines.join("\n"); bootFill.style.width = "100%";
     bootTimers.push(setTimeout(finishBoot, 400));
