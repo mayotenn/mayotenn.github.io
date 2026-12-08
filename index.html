@@ -1129,8 +1129,13 @@
     "> ACCESS GRANTED — ようこそ、NULL//BASEへ"
   ];
   var bootTimers = [];
-  function finishBoot(){ boot.classList.add("done"); bootTimers.forEach(clearTimeout); bootTimers = []; startTerm(); startTyping(); }
-  if (reduced){
+  function finishBoot(){ boot.classList.add("done"); bootTimers.forEach(clearTimeout); bootTimers = []; try{ sessionStorage.setItem("nbBooted", "1"); }catch(e){} startTerm(); startTyping(); }
+  var alreadyBooted = false;
+  try{ alreadyBooted = !!sessionStorage.getItem("nbBooted"); }catch(e){}
+  if (alreadyBooted){
+    boot.style.display = "none"; boot.classList.add("done");
+    startTerm(); startTyping();
+  } else if (reduced){
     bootLog.textContent = bootLines.join("\n"); bootFill.style.width = "100%";
     bootTimers.push(setTimeout(finishBoot, 400));
   } else {
