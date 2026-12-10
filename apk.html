@@ -741,10 +741,10 @@
         <button type="button" data-view="list" data-target="apkShelf" aria-pressed="false">LIST</button>
       </div>
 
-    <div class="shelf-status">STATUS: <b data-count-for="apk">4</b> stored // TOTAL: <b>約46.6 MB</b> // UPDATED: <b>2026-12-08</b></div>
+    <div class="shelf-status">STATUS: <b data-count-for="apk">4</b> stored // TOTAL: <b>約46.7 MB</b> // UPDATED: <b>2026-12-10</b></div>
     <input type="search" class="shelf-search" data-search-target="apkShelf" placeholder="SEARCH — 名前 / ファイル名" aria-label="アプリを検索">
 
-    <div class="shelf-label">SHELF — アプリを並べる棚（4本あります）</div>
+    <div class="shelf-label">SHELF — アプリを並べる棚（5本あります）</div>
     <!-- ▼ 収納されたアプリのカードが並びます（1アプリ＝1カード） ▼ -->
     <div class="shelf" id="apkShelf">
       <article class="app-card" data-filled="true">
@@ -833,7 +833,27 @@
           <a class="dl-btn" href="https://github.com/mayotenn/mega-drive-manager-build/releases/download/v1.4.0/uniondrive-1.0.0-arm64-v8a-debug.apk" target="_blank" rel="noopener">↓ DOWNLOAD — uniondrive-1.0.0-arm64-v8a-debug.apk</a>
         </div>
       </article>
-      <div class="slot"><span class="slot-no">SLOT 04</span><span class="slot-icon">＋</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">未登録</span></div>
+      <article class="app-card" data-filled="true">
+        <div class="app-top">
+          <img class="app-icon" src="assets/graph-maker-icon.png" alt="グラフ工房">
+          <div>
+            <span class="app-no">ITEM 05 — ANDROID</span>
+            <h3>グラフ工房</h3>
+          </div>
+          <span class="app-ver">v3.5</span>
+        </div>
+        <p>棒グラフや折れ線、円グラフなど12種類のグラフを作れるアプリです。コメントや図形を自由に置けて、JPEG・PNG・PDFで出力できます。</p>
+        <div class="app-meta">
+          <span>FILE: <b>graph-maker-3.5.apk</b></span>
+          <span>PACKAGE: <b>jp.muse.graphmaker</b></span>
+          <span>VERSION: <b>3.5 (code 20)</b>　/　SIZE: <b>約74 KB</b></span>
+          <span>DOWNLOADS: <b data-dl-count="graph-maker-3.5.apk">—</b></span>
+        </div>
+        <div class="dl-row">
+          <button type="button" class="dl-howto" data-howto="howto-graph">詳しい使い方</button>
+          <a class="dl-btn" href="assets/graph-maker-3.5.apk" download="graph-maker-3.5.apk">↓ DOWNLOAD — graph-maker-3.5.apk</a>
+        </div>
+      </article>
       <div class="slot"><span class="slot-no">SLOT 05</span><span class="slot-icon">＋</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">未登録</span></div>
       <div class="slot"><span class="slot-no">SLOT 06</span><span class="slot-icon">＋</span><span class="slot-text">EMPTY SLOT</span><span class="slot-sub">未登録</span></div>
     </div>
@@ -929,6 +949,25 @@
   </div>
 </dialog>
 
+<dialog class="howto-dialog" id="howto-graph">
+  <div class="howto-head">
+    <span class="howto-head-title">【グラフ工房の詳しい使い方】</span>
+    <button type="button" class="howto-close" data-close aria-label="閉じる">×</button>
+  </div>
+  <div class="howto-body">
+    <p>グラフを作って、コメントや図形を自由に置けるアプリです。作品は端末の中に自動で保存されます。</p>
+    <ol>
+      <li>一覧の「＋新規作成」でテンプレートを選びます。サンプルからでも、白紙からでも始められます。</li>
+      <li>種類タブ（棒系・線系・円系）から、作りたいグラフの種類を選びます。全12種類あります。</li>
+      <li>「データ編集」で項目名と値を入れます。CSVファイルの読み込みや、表の貼り付けでも取り込めます。データは3系列まで入れられます（円・ドーナツは1系列のみ）。</li>
+      <li>「コメント追加」「図形追加」で文字や矢印・四角・丸を置けます。ドラッグで移動でき、隅の丸を引っ張ると大きさを変えられます。</li>
+      <li>「見た目」で色テーマ（8種類）や画面の比率、軸の範囲などを変えられます。</li>
+      <li>「出力」でJPEG・PNG・PDFとして保存できます。「共有」からは他のアプリへそのまま送れます。</li>
+    </ol>
+    <p>・元に戻す／やり直しができます。作品の複製や、全作品のバックアップ（JSONファイル）も一覧から行えます。</p>
+    <p>・注意：データ編集の内容は「保存して戻る」を押した時点で反映されます。</p>
+  </div>
+</dialog>
 <dialog class="howto-dialog" id="howto-keyroom-pc">
   <div class="howto-head">
     <span class="howto-head-title">【KEYROOM — PC版の詳しい使い方】</span>
