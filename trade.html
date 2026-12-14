@@ -413,7 +413,7 @@
 .panel:not(.active){ display:none !important; }
 
   /* ===== LIST VIEW — 実カードもコンパクトな横並び行になる ===== */
-  /* Pine cards (Kairi実物＋見本): サムネイル左／タイトル・概要・タブ右／詳細パネルは下段フル幅 */
+  /* Pine cards: サムネイル左／タイトル・概要・タブ右／詳細パネルは下段フル幅 */
   .panel.list-view .pine-card{
     display:grid; gap:2px 16px; padding:16px 18px; align-items:start;
     grid-template-columns:176px minmax(0,1fr);
@@ -1228,123 +1228,6 @@
 </div><!-- /group-pine-locked -->
   <div class="trade-group" id="group-pine-free">
     <div class="group-label">パス無し <span class="group-sub">— 自由にダウンロードできます。コードもそのまま表示します</span></div>
-    <div class="shelf-label">CARD FORMAT — カード形式（見本）</div>
-    <!-- ▼ カード形式の見本：実物のスクリプトが来たら、この構成のまま中身を差し替える ▼ -->
-    <article class="pine-card" aria-label="Pine Scriptインジケーター用カードの見本">
-      <div class="pine-head">
-        <div>
-          <span class="app-no">CARD 00 — PINE SCRIPT / FORMAT SAMPLE</span>
-          <h3>【見本】MAクロス・サンプル</h3>
-        </div>
-        <span class="sample-badge">SAMPLE — 見本</span>
-      </div>
-      <p class="pine-note">※ これはカード形式の見本です。実物のスクリプトではありません。</p>
-
-      <p class="pine-lead">2本のEMAのクロスでサインを出すインジケーター、という想定の見本です。実物のカードも、この見本と同じ構成です。</p>
-
-      <div class="pine-sec pine-charts">
-        <figure class="chart-frame">
-          <svg viewBox="0 0 640 300" role="img" aria-label="チャート表示例のイメージ図">
-            <rect x="0.5" y="0.5" width="639" height="299" fill="none" stroke="#123d1f"/>
-            <g stroke="#0d2a15" stroke-width="1">
-              <line x1="0" y1="60" x2="640" y2="60"/><line x1="0" y1="120" x2="640" y2="120"/>
-              <line x1="0" y1="180" x2="640" y2="180"/><line x1="0" y1="240" x2="640" y2="240"/>
-              <line x1="128" y1="0" x2="128" y2="300"/><line x1="256" y1="0" x2="256" y2="300"/>
-              <line x1="384" y1="0" x2="384" y2="300"/><line x1="512" y1="0" x2="512" y2="300"/>
-            </g>
-            <polyline points="48,215 104,200 160,190 216,176 272,164 328,158 384,146 440,132 496,124 552,110 608,98" fill="none" stroke="#ffb300" stroke-width="2"/>
-            <polyline points="48,205 104,180 160,168 216,148 272,130 328,134 384,116 440,96 496,104 552,84 608,74" fill="none" stroke="#00e5ff" stroke-width="2"/>
-            <g stroke-width="1.5">
-              <line x1="48" y1="150" x2="48" y2="235" stroke="#00ff41"/><rect x="36" y="168" width="24" height="52" fill="rgba(0,255,65,.55)" stroke="#00ff41"/>
-              <line x1="104" y1="128" x2="104" y2="208" stroke="#00ff41"/><rect x="92" y="146" width="24" height="50" fill="rgba(0,255,65,.55)" stroke="#00ff41"/>
-              <line x1="160" y1="118" x2="160" y2="196" stroke="#5da46f"/><rect x="148" y="132" width="24" height="50" fill="rgba(0,0,0,.5)" stroke="#5da46f"/>
-              <line x1="216" y1="100" x2="216" y2="178" stroke="#00ff41"/><rect x="204" y="116" width="24" height="48" fill="rgba(0,255,65,.55)" stroke="#00ff41"/>
-              <line x1="272" y1="84" x2="272" y2="158" stroke="#00ff41"/><rect x="260" y="100" width="24" height="46" fill="rgba(0,255,65,.55)" stroke="#00ff41"/>
-              <line x1="328" y1="92" x2="328" y2="162" stroke="#5da46f"/><rect x="316" y="104" width="24" height="44" fill="rgba(0,0,0,.5)" stroke="#5da46f"/>
-              <line x1="384" y1="70" x2="384" y2="146" stroke="#00ff41"/><rect x="372" y="86" width="24" height="46" fill="rgba(0,255,65,.55)" stroke="#00ff41"/>
-              <line x1="440" y1="54" x2="440" y2="124" stroke="#00ff41"/><rect x="428" y="70" width="24" height="42" fill="rgba(0,255,65,.55)" stroke="#00ff41"/>
-              <line x1="496" y1="66" x2="496" y2="132" stroke="#5da46f"/><rect x="484" y="80" width="24" height="40" fill="rgba(0,0,0,.5)" stroke="#5da46f"/>
-              <line x1="552" y1="48" x2="552" y2="112" stroke="#00ff41"/><rect x="540" y="62" width="24" height="38" fill="rgba(0,255,65,.55)" stroke="#00ff41"/>
-              <line x1="608" y1="40" x2="608" y2="100" stroke="#00ff41"/><rect x="596" y="54" width="24" height="36" fill="rgba(0,255,65,.55)" stroke="#00ff41"/>
-            </g>
-            <polygon points="316,186 340,186 328,170" fill="#00e5ff"/>
-            <text x="14" y="24" fill="#00e5ff" font-family="monospace" font-size="12">— EMA 5</text>
-            <text x="92" y="24" fill="#ffb300" font-family="monospace" font-size="12">— EMA 25</text>
-            <text x="478" y="24" fill="#55765e" font-family="monospace" font-size="12">DISPLAY EXAMPLE</text>
-          </svg>
-          <figcaption>CHART IMAGE — TradingViewのチャート画像を置くエリア（これは表示例の枠です）</figcaption>
-        </figure>
-      </div>
-
-      <div class="pine-tabbar" role="group" aria-label="見本カードの詳細タブ">
-        <button class="pine-tab-btn" type="button" data-ptab="guide" aria-expanded="false" aria-controls="sample-panel-guide"><span class="pt-en">GUIDE</span>使い方</button>
-        <button class="pine-tab-btn" type="button" data-ptab="settings" aria-expanded="false" aria-controls="sample-panel-settings"><span class="pt-en">SETTINGS</span>設定</button>
-        <button class="pine-tab-btn" type="button" data-ptab="code" aria-expanded="false" aria-controls="sample-panel-code"><span class="pt-en">CODE</span>コード</button>
-        <span class="dl-count pine-tab-count">DOWNLOADS: <b data-dl-count="sample-ma-cross.pine">—</b></span>
-      </div>
-
-      <div class="pine-tabpanel" id="sample-panel-guide" hidden>
-      <div class="pine-sec">
-        <span class="pine-sec-label">OVERVIEW — 詳しい概要</span>
-        <p>2本の指数移動平均線（EMA）をチャートに重ねて表示し、短期線が長期線を上抜けた（ゴールデンクロス）／下抜けた（デッドクロス）位置にサインを出すインジケーター、という想定の見本です。実際のカードではここに、そのインジケーターが何を表示し、どういう場面で見るものかを書きます。</p>
-      </div>
-
-      <div class="pine-sec">
-        <span class="pine-sec-label">INSTALL — TradingViewへの入れ方</span>
-        <ol class="install-list">
-          <li><span>TradingView で任意の銘柄の<b>チャートを開く</b></span></li>
-          <li><span>画面下部の<b>「Pine エディタ」</b>を開く</span></li>
-          <li><span>エディタ内のコードをすべて消し、このカードの<b>コードを貼り付ける</b>（下の COPY CODE ボタンでコピーできます）</span></li>
-          <li><span><b>「保存」</b>を押して、名前を付けて保存する</span></li>
-          <li><span><b>「チャートに追加」</b>を押すと、チャート上に表示される</span></li>
-        </ol>
-      </div>
-
-      </div>
-
-      <div class="pine-tabpanel" id="sample-panel-settings" hidden>
-      <div class="pine-sec">
-        <span class="pine-sec-label">SETTINGS — 設定項目</span>
-        <div class="set-list">
-          <div class="set-row"><span class="set-name">短期MA期間</span><span class="set-def">初期値: 5</span><p>短い移動平均線の計算期間。小さくすると価格の動きに敏感になり、サインは増えるがノイズも増える。</p></div>
-          <div class="set-row"><span class="set-name">長期MA期間</span><span class="set-def">初期値: 25</span><p>長い移動平均線の計算期間。短期線との交差（クロス）がサインの基準になる。</p></div>
-          <div class="set-row"><span class="set-name">クロスサインを表示</span><span class="set-def">初期値: ON</span><p>ゴールデンクロス／デッドクロスの位置に三角マークを出すかどうか。OFFにすると線だけの表示になる。</p></div>
-        </div>
-      </div>
-
-      </div>
-
-      <div class="pine-tabpanel" id="sample-panel-code" hidden>
-      <div class="pine-sec">
-        <span class="pine-sec-label">CODE — コード本体</span>
-        <div class="code-window">
-          <div class="cw-head"><span>CODE — sample-ma-cross.pine</span><span>PINE SCRIPT v5</span></div>
-          <pre id="pineSampleCode">//@version=5
-indicator("【見本】MAクロス サンプル", shorttitle="SAMPLE MA Cross", overlay=true)
-
-// 設定項目
-shortLen = input.int(5, "短期MA期間", minval=1)
-longLen  = input.int(25, "長期MA期間", minval=1)
-showSign = input.bool(true, "クロスサインを表示")
-
-shortMA = ta.ema(close, shortLen)
-longMA  = ta.ema(close, longLen)
-
-plot(shortMA, "短期MA", color=color.new(color.teal, 0), linewidth=2)
-plot(longMA, "長期MA", color=color.new(color.orange, 0), linewidth=2)
-
-golden = ta.crossover(shortMA, longMA)
-dead   = ta.crossunder(shortMA, longMA)
-plotshape(showSign and golden, style=shape.triangleup, location=location.belowbar, color=color.new(color.lime, 0), size=size.small)
-plotshape(showSign and dead, style=shape.triangledown, location=location.abovebar, color=color.new(color.red, 0), size=size.small)</pre>
-        </div>
-        <div class="pine-actions">
-          <button class="dl-btn" id="pineCopyBtn" type="button">COPY CODE — コードをコピー</button>
-          <button class="dl-btn" id="pineDlBtn" type="button">↓ DOWNLOAD — sample-ma-cross.pine</button>
-        </div>
-      </div>
-      </div>
-    </article>
 
     <div class="shelf-label">GALLERY — インジケーターを並べる棚</div>
     <!-- ▼ ここに今後、インジケーターの紹介カードが並びます（1本＝1カード） ▼ -->
@@ -1970,49 +1853,6 @@ plotshape(showSign and dead, style=shape.triangledown, location=location.aboveba
     car.addEventListener("touchcancel", function(){ startX = null; startY = null; swiping = false; }, { passive: true });
     render();
   });
-
-  /* ---------- PINE SAMPLE CARD: copy + download ---------- */
-  (function(){
-    var codeEl = document.getElementById("pineSampleCode");
-    var copyBtn = document.getElementById("pineCopyBtn");
-    var dlBtn = document.getElementById("pineDlBtn");
-    if (!codeEl) return;
-    if (copyBtn){
-      var copyLabel = copyBtn.textContent;
-      copyBtn.addEventListener("click", function(){
-        var text = codeEl.textContent;
-        function done(){
-          copyBtn.textContent = "✓ COPIED — コピーしました";
-          setTimeout(function(){ copyBtn.textContent = copyLabel; }, 1800);
-        }
-        function fallback(){
-          var ta = document.createElement("textarea");
-          ta.value = text;
-          ta.style.position = "fixed"; ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          try { if (document.execCommand("copy")) done(); } catch(e){}
-          document.body.removeChild(ta);
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(text).then(done, fallback);
-        } else { fallback(); }
-      });
-    }
-    if (dlBtn){
-      dlBtn.addEventListener("click", function(){
-        var blob = new Blob([codeEl.textContent], { type: "text/plain;charset=utf-8" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "sample-ma-cross.pine";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
-      });
-    }
-  })();
 
   /* ---------- PINE ITEM 01 (KAIRI #44): password vault (AES-256-GCM, PBKDF2-SHA256) ---------- */
   (function(){
