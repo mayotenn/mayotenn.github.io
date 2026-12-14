@@ -510,7 +510,7 @@
   .tool-card > .howto-body{ flex:1; display:flex; flex-direction:column; gap:10px; padding:0; }
   .tool-head{ display:flex; align-items:flex-start; gap:12px; }
   .tool-head .tool-key-icon{ width:52px; height:52px; flex:none; border:1px solid var(--line-bright); }
-  #keyroomCardIcon, #keyroomTileIcon, #unionDriveCardIcon, #unionDriveTileIcon{ display:contents; }
+  #keyroomCardIcon, #keyroomTileIcon, #unionDriveCardIcon, #unionDriveTileIcon, #supermiumCardIcon, #supermiumTileIcon{ display:contents; }
   .tool-list{ max-width:640px; margin:18px auto 0; display:grid; gap:10px; }
   .tool-row{ display:flex; align-items:center; gap:14px; width:100%; padding:14px 16px; appearance:none; border-radius:0; background:var(--panel); border:1px solid var(--line); color:var(--text); font-family:var(--sans); text-align:left; cursor:pointer; position:relative; }
   .tool-row::before{ content:""; position:absolute; top:0; left:0; width:26px; height:26px; border-top:2px solid var(--green); border-left:2px solid var(--green); opacity:.8; }
@@ -719,7 +719,7 @@
       <span class="t-en">TRADE</span><span class="t-ja">トレード</span><span class="t-count">3</span>
     </a>
     <a class="tab-btn" role="tab" id="tab-tools" aria-selected="true" data-tab="tools" href="tools.html">
-      <span class="t-en">TOOLS</span><span class="t-ja">ツール</span><span class="t-count">4</span>
+      <span class="t-en">TOOLS</span><span class="t-ja">ツール</span><span class="t-count">5</span>
     </a>
   </nav>
 
@@ -766,6 +766,15 @@
           </div>
         </div>
       </div>
+      <div class="card tool-card" id="cardSupermium">
+        <div class="tool-head">
+          <span id="supermiumCardIcon"></span>
+          <div>
+            <span class="card-en">TOOL 05 — SUPERMIUM AUTO UPDATE</span>
+            <h3>Supermium Auto Update</h3>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="tool-list" id="toolList" style="margin-top:18px;">
@@ -803,6 +812,15 @@
         </span>
         <span class="tool-row-open" aria-hidden="true">開く ›</span>
       </button>
+      <button type="button" class="tool-row" data-howto="tool-supermium">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAB0ElEQVR4nO3SwU1DQRBEQZ+JhJicfwBkAHfLQhiwe7antHr3+b/r8nZ9/9TeLukDBIAAEAACQAAIAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABMBDfdx56ZsACI6/FcE6AN+NvxHBKgA/GX8bgjUAHhl/E4IVAH4z/hYE9QD+Mv4GBAAAkD9i8vjtCGoB/Of4zQgqATxj/FYEdQCeOX4jgioArxi/DUENgFeO34SgAkBi/BYExwNIjt+A4GgA6eEbEAAAQP6I08c/GcGRANJDNyE4DkB64DYERwFID9uI4BgA6UFbERwBID1kM4LxANIDtiMYDSA93AYEYwGkB9uCAAAA8kdsGH8qgnEA0gNtQzAKQHqYjQjGAEgPshXBCADpITYjiANIDzDhrQWQ/vGT3joA6R8+8a0CcCqu9LcBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQPoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEgAASAABAAAkAACAABIAAEgAAQAAJAAAgAASAABIAAEAACQAAIAAEgAASAbvoCvkXAMybgAjwAAAAASUVORK5CYII=" alt="" id="supermiumIcon" class="tool-key-icon">
+        <span class="tool-row-text">
+          <span class="card-en">TOOL 05 — SUPERMIUM AUTO UPDATE</span>
+          <span class="tool-row-title">Supermium Auto Update</span>
+          <span class="tool-row-desc">Supermiumを自動更新する拡張＋更新ホスト（Windows）</span>
+        </span>
+        <span class="tool-row-open" aria-hidden="true">開く ›</span>
+      </button>
     </div>
     <div class="tool-tiles" id="toolTiles" style="margin-top:18px;" hidden>
       <button type="button" class="tool-tile" data-howto="tool-metronome">
@@ -824,6 +842,11 @@
         <span id="unionDriveTileIcon"></span>
         <span class="card-en">TOOL 04 — UNION DRIVE</span>
         <span class="tool-tile-title">UNION DRIVE</span>
+      </button>
+      <button type="button" class="tool-tile" data-howto="tool-supermium">
+        <span id="supermiumTileIcon"></span>
+        <span class="card-en">TOOL 05 — SUPERMIUM AUTO UPDATE</span>
+        <span class="tool-tile-title">Supermium Auto Update</span>
       </button>
     </div>
   </section>
@@ -970,6 +993,23 @@
   </div>
 </dialog>
 
+<dialog class="howto-dialog" id="howto-supermium">
+  <div class="howto-head">
+    <span class="howto-head-title">【Supermium Auto Updateの詳しい使い方】</span>
+    <button type="button" class="howto-close" data-close aria-label="閉じる">×</button>
+  </div>
+  <div class="howto-body">
+    <p>Supermium本体には自動更新がないため、拡張機能＋更新ホストで自動更新します。6時間ごとに公式GitHub（win32ss/supermium）をチェックし、新バージョンがあれば公式インストーラをダウンロード、SHA256検証のうえサイレント更新して自動で再起動します。</p>
+    <ol>
+      <li>zipを展開して <b>install.bat</b> を実行する（%LOCALAPPDATA%\SupermiumAutoUpdate に配置＋更新ホスト登録）</li>
+      <li>Supermiumで <b>chrome://extensions</b> を開き、デベロッパーモードをONにする</li>
+      <li>「パッケージ化されていない拡張機能を読み込む」で <b>C:\Users\（ユーザー名）\AppData\Local\SupermiumAutoUpdate\extension</b> を選ぶ（フォルダ選択画面のファイル名欄にパスを貼ってEnterでも可）</li>
+      <li>ツールバーの緑の↑アイコンを押して「更新ホスト：接続OK」になれば完了</li>
+    </ol>
+    <p>ポップアップで自動更新のON/OFF、手動更新、種類（Windows 10/11 64bit／旧Windows 64bit／32bit）の変更ができます。更新時はブラウザが再起動するので、編集中の内容は保存しておいてください。ログは %LOCALAPPDATA%\SupermiumAutoUpdate\update.log に残ります。</p>
+  </div>
+</dialog>
+
 <dialog class="howto-dialog tool-dialog" id="tool-metronome">
   <div class="howto-head">
     <span class="howto-head-title">TOOL 01 — メトロノーム</span>
@@ -1087,6 +1127,22 @@
     <div class="tool-dl">
       <a class="dl-btn" href="https://github.com/mayotenn/mega-drive-manager-build/releases/download/v1.4.0/UNION-DRIVE.exe" target="_blank" rel="noopener">↓ DOWNLOAD — UNION-DRIVE.exe</a>
       <button type="button" class="dl-howto" data-howto="howto-union-drive">詳しい使い方</button>
+      <span class="dl-count">DOWNLOADS: <b>—</b></span>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="howto-dialog tool-dialog" id="tool-supermium">
+  <div class="howto-head">
+    <span class="howto-head-title">TOOL 05 — SUPERMIUM AUTO UPDATE</span>
+    <button type="button" class="howto-close" data-close aria-label="閉じる">×</button>
+  </div>
+  <div class="howto-body">
+    <p class="tool-note">Supermium（PC版ブラウザ）を自動更新する拡張機能＋更新ホストです。新バージョンを検知すると公式インストーラをダウンロードし、検証してから自動で更新・再起動します。</p>
+    <p class="tool-note">Windows：supermium-autoupdate.zip（v1.0.1・約11KB）</p>
+    <div class="tool-dl">
+      <button class="dl-btn" id="supermiumDlBtn" type="button" data-name="supermium-autoupdate.zip" data-file="data:application/octet-stream;base64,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">↓ DOWNLOAD — supermium-autoupdate.zip</button>
+      <button type="button" class="dl-howto" data-howto="howto-supermium">詳しい使い方</button>
       <span class="dl-count">DOWNLOADS: <b>—</b></span>
     </div>
   </div>
@@ -1266,9 +1322,10 @@
     "storage: ok / display: ok",
     "",
     "$ count",
-    "apk 4 · pine 2 · tools 4 — total 10 items stored",
+    "apk 4 · pine 2 · tools 5 — total 11 items stored",
     "2026-12-07  UNION DRIVE added — TOOLS 04",
     "2026-12-08  UNION DRIVE Android added — APK 04",
+    "2026-12-14  Supermium Auto Update added — TOOLS 05",
     "",
     "$ status",
     "ONLINE — all shelves quiet"
@@ -1788,6 +1845,7 @@ if (dlBtn){
     }
     bindToolDownload("metroDlBtn");
     bindToolDownload("hzDlBtn");
+    bindToolDownload("supermiumDlBtn");
   })();
 
   /* ================================================================
@@ -2200,7 +2258,8 @@ document.querySelectorAll(".howto-dialog").forEach(function(dlg){
     { dialog: "tool-metronome", card: "cardMetronome" },
     { dialog: "tool-hz", card: "cardHz" },
     { dialog: "tool-keyroom-pc", card: "cardKeyroom" },
-    { dialog: "tool-union-drive", card: "cardUnionDrive" }
+    { dialog: "tool-union-drive", card: "cardUnionDrive" },
+    { dialog: "tool-supermium", card: "cardSupermium" }
   ];
   var bodies = [];
   for (var i = 0; i < pairs.length; i++){
@@ -2220,6 +2279,11 @@ document.querySelectorAll(".howto-dialog").forEach(function(dlg){
   var udIconNext = udIcon ? udIcon.nextSibling : null;
   var udCardSlot = document.getElementById("unionDriveCardIcon");
   var udTileSlot = document.getElementById("unionDriveTileIcon");
+  var smIcon = document.getElementById("supermiumIcon");
+  var smIconHome = smIcon ? smIcon.parentNode : null;
+  var smIconNext = smIcon ? smIcon.nextSibling : null;
+  var smCardSlot = document.getElementById("supermiumCardIcon");
+  var smTileSlot = document.getElementById("supermiumTileIcon");
   function closeOpenDialogs(){
     document.querySelectorAll("dialog[open]").forEach(function(d){ d.close(); });
   }
@@ -2239,6 +2303,11 @@ document.querySelectorAll(".howto-dialog").forEach(function(dlg){
       if (view === "card"){ udCardSlot.appendChild(udIcon); }
       else if (view === "grid"){ udTileSlot.appendChild(udIcon); }
       else { udIconHome.insertBefore(udIcon, udIconNext); }
+    }
+    if (smIcon && smIconHome && smCardSlot && smTileSlot){
+      if (view === "card"){ smCardSlot.appendChild(smIcon); }
+      else if (view === "grid"){ smTileSlot.appendChild(smIcon); }
+      else { smIconHome.insertBefore(smIcon, smIconNext); }
     }
     grid.hidden = view !== "card";
     list.hidden = view !== "list";
