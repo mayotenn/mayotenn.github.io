@@ -747,7 +747,7 @@
       </div>
     </div>
 
-    <div class="shelf-status">STATUS: <b data-count-for="pine">1</b> stored // LATEST: <b>dow-table-new.pine</b> // UPDATED: <b>2026-12-08</b></div>
+    <div class="shelf-status">STATUS: <b data-count-for="pine">1</b> stored // LATEST: <b>dowbox-table-2.0.pine</b> // UPDATED: <b>2026-12-16</b></div>
     <input type="search" class="shelf-search" data-search-target="pineShelf" placeholder="SEARCH — 名前 / ファイル名" aria-label="インジケーターを検索">
 
       <div class="trade-group" id="group-pine-locked">
@@ -1067,20 +1067,20 @@
       </div>
       </div>
     </article>
- <article class="pine-card" data-filled="true" aria-label="Dow Table New">
+ <article class="pine-card" data-filled="true" aria-label="DowBox Table 2.0">
 <div class="pine-head">
 <div>
 <span class="app-no">ITEM 03 — PINE SCRIPT</span>
-<h3>Dow Table New</h3>
+<h3>DowBox Table 2.0</h3>
 </div>
 <span class="app-ver">PINE SCRIPT v6</span>
 </div>
 
-<p class="pine-lead">7つの時間足それぞれの「今が上昇か下降か」をダウ理論（高値・安値の切り上げ／切り下げ）で判定し、一覧テーブルでまとめて見せるTradingView用インジケーターです。各時間足の直近の高値・安値と半値のラインもチャートに引かれるので、どの時間足のどの価格が壁になっているかが一目で分かります。現在の時間足にはZigZag（波の線）も描かれ、波の作り方はピボット／SMA基準／反転幅％の3方式から選べます。価格の空白地帯（FVG）と現在のブロックのボックス表示も備えます。</p>
+<p class="pine-lead">7つの時間足それぞれの「今が上昇か下降か」をダウ理論（高値・安値の切り上げ／切り下げ）で判定し、一覧テーブルでまとめて見せるTradingView用インジケーターです。各時間足の直近の高値・安値と半値のラインもチャートに引かれるので、どの時間足のどの価格が壁になっているかが一目で分かります。現在の時間足にはZigZag（波の線）も描かれ、波の作り方はピボット／SMA基準／反転幅％の3方式から選べます。価格の空白地帯（FVG）と現在のブロックのボックス表示も備えます。判定はダウ理論（高安更新）とボックス抜け＋切り上げ確認の2方式を切り替えられます。使い方ガイドPDF（35ページ）も同梱で、コードと同じパスワードで開けます。</p>
 
 <div class="pine-sec pine-charts">
 <button type="button" class="pine-acc-btn" aria-expanded="false"><span>チャート表示例</span><span class="acc-arrow">▾</span></button>
-<div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="Dow Table New チャート表示例" hidden>
+<div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="DowBox Table 2.0 チャート表示例" hidden>
 <div class="carousel-viewport">
 <div class="carousel-track">
               <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="1 / 10">
@@ -1154,11 +1154,11 @@
 </div>
 </div>
 
-<div class="pine-tabbar" role="group" aria-label="Dow Table New の詳細タブ">
+<div class="pine-tabbar" role="group" aria-label="DowBox Table 2.0 の詳細タブ">
 <button class="pine-tab-btn" type="button" data-ptab="guide" aria-expanded="false" aria-controls="downew-panel-guide"><span class="pt-en">GUIDE</span>使い方</button>
 <button class="pine-tab-btn" type="button" data-ptab="settings" aria-expanded="false" aria-controls="downew-panel-settings"><span class="pt-en">SETTINGS</span>設定</button>
 <button class="pine-tab-btn" type="button" data-ptab="code" aria-expanded="false" aria-controls="downew-panel-code"><span class="pt-en">CODE 🔒</span>コード</button>
-<span class="dl-count pine-tab-count">DOWNLOADS: <b data-dl-count="dow-table-new.pine">—</b></span>
+<span class="dl-count pine-tab-count">DOWNLOADS: <b data-dl-count="dowbox-table-2.0.pine">—</b></span>
 </div>
 
 <div class="pine-tabpanel" id="downew-panel-guide" hidden>
@@ -1207,8 +1207,8 @@
 <span class="pine-sec-label">CODE — コード本体</span>
 <button type="button" id="downewCodeAccBtn" aria-expanded="false" hidden style="display:none;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:0 0 10px;background:#0d1512;border:1px solid #2c4a3a;border-radius:8px;color:#d8ffe9;font:inherit;font-weight:700;cursor:pointer"><span>コードを表示</span><span id="downewCodeAccArrow">▾</span></button>
 <div class="code-window" id="downewCodeWindow">
-<div class="cw-head"><span>CODE — dow-table-new.pine</span><span>PINE SCRIPT v6</span></div>
-<pre id="downewCode">🔒 LOCKED — このコードはパスワードで保護されています。
+<div class="cw-head"><span>CODE — dowbox-table-2.0.pine</span><span>PINE SCRIPT v6</span></div>
+<pre id="downewCode">🔒 LOCKED — このコードとガイドPDFはパスワードで保護されています。
 下の入力欄にパスワードを入れて UNLOCK を押すと表示されます。</pre>
 </div>
 <div class="vault-lock" id="downewLockBox" style="margin:12px 0;padding:12px;border:1px dashed #3aff88;border-radius:8px">
@@ -1220,7 +1220,8 @@
 <p class="group-note">コードのパスワードは管理者にお問い合わせください</p>
 <div class="pine-actions">
 <button class="dl-btn" id="downewCopyBtn" type="button" disabled>COPY CODE — コードをコピー</button>
-<button class="dl-btn" id="downewDlBtn" type="button">↓ DOWNLOAD — dow-table-new.pine</button>
+<button class="dl-btn" id="downewDlBtn" type="button">↓ DOWNLOAD — dowbox-table-2.0.pine</button>
+<button class="dl-btn" id="downewGuideBtn" type="button">↓ GUIDE PDF — ガイドPDF（35ページ）</button>
 </div>
 </div>
 </div>
@@ -2113,7 +2114,7 @@ if (dlBtn){
     }
   })();
 
-  /* ---------- PINE ITEM 03 (DOW TABLE NEW): password vault (AES-256-GCM, PBKDF2-SHA256, encrypted file in assets/) ---------- */
+  /* ---------- PINE ITEM 03 (DOWBOX TABLE 2.0): password vault (AES-256-GCM, PBKDF2-SHA256, encrypted file in assets/) ---------- */
   (function(){
     var codeEl = document.getElementById("downewCode");
     var copyBtn = document.getElementById("downewCopyBtn");
@@ -2125,10 +2126,12 @@ if (dlBtn){
     var codeWin = document.getElementById("downewCodeWindow");
     var accBtn = document.getElementById("downewCodeAccBtn");
     var accArrow = document.getElementById("downewCodeAccArrow");
+    var guideBtn = document.getElementById("downewGuideBtn");
     if (!codeEl) return;
     var VAULT_URL = "assets/dow-table-new.vault.json";
+    var GUIDE_VAULT_URL = "assets/dowbox-table-guide.vault.json";
     var vault = null, vaultPromise = null;
-    var unlockedCode = null, fails = 0, lockedUntil = 0;
+    var unlockedCode = null, unlockedPw = null, fails = 0, lockedUntil = 0;
     function b64ToBuf(b64){
       var bin = atob(b64), arr = new Uint8Array(bin.length);
       for (var k=0;k<bin.length;k++) arr[k]=bin.charCodeAt(k);
@@ -2166,6 +2169,7 @@ if (dlBtn){
         var pt = await crypto.subtle.decrypt(
           { name:"AES-GCM", iv:b64ToBuf(v.iv), tagLength:128 }, key, data);
         unlockedCode = new TextDecoder().decode(pt);
+        unlockedPw = pw;
         codeEl.textContent = unlockedCode;
         if (codeWin) codeWin.style.display = "none";
         if (accBtn){ accBtn.hidden = false; accBtn.style.display = "flex"; accBtn.setAttribute("aria-expanded", "false"); if (accArrow) accArrow.textContent = "▾"; }
@@ -2226,11 +2230,59 @@ if (dlBtn){
         var url = URL.createObjectURL(blob);
         var a = document.createElement("a");
         a.href = url;
-        a.download = "dow-table-new.pine";
+        a.download = "dowbox-table-2.0.pine";
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      });
+    }
+    if (guideBtn){
+      var guideLabel = guideBtn.textContent;
+      guideBtn.addEventListener("click", function(){
+        if (unlockedPw === null){
+          var card = guideBtn.closest(".pine-card");
+          var tabBtn = card ? card.querySelector('.pine-tab-btn[data-ptab="code"]') : null;
+          if (tabBtn) tabBtn.click();
+          setMsg("ガイドPDFにはパスワードが必要です。コードのタブで開錠してください。");
+          if (pwInput) pwInput.focus();
+          return;
+        }
+        if (guideBtn.disabled) return;
+        guideBtn.disabled = true;
+        guideBtn.textContent = "… GUIDE PDF — 復号中";
+        function guideFail(){
+          guideBtn.disabled = false;
+          guideBtn.textContent = "✕ FAILED — もう一度お試しください";
+          setTimeout(function(){ guideBtn.textContent = guideLabel; }, 2400);
+        }
+        fetch(GUIDE_VAULT_URL).then(function(res){
+          if (!res.ok) throw new Error("guide vault fetch failed");
+          return res.json();
+        }).then(function(v){
+          var enc = new TextEncoder();
+          return crypto.subtle.importKey("raw", enc.encode(unlockedPw), "PBKDF2", false, ["deriveKey"]).then(function(baseKey){
+            return crypto.subtle.deriveKey(
+              { name:"PBKDF2", salt:b64ToBuf(v.salt), iterations:v.iter, hash:"SHA-256" },
+              baseKey, { name:"AES-GCM", length:256 }, false, ["decrypt"]);
+          }).then(function(key){
+            var data = concatBuf(b64ToBuf(v.ct), b64ToBuf(v.tag));
+            return crypto.subtle.decrypt(
+              { name:"AES-GCM", iv:b64ToBuf(v.iv), tagLength:128 }, key, data);
+          });
+        }).then(function(pt){
+          var blob = new Blob([pt], { type: "application/pdf" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "DowBoxTable-guide-v2.0.pdf";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+          guideBtn.disabled = false;
+          guideBtn.textContent = guideLabel;
+        }).catch(guideFail);
       });
     }
   })();
