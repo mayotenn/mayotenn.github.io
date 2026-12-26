@@ -850,6 +850,7 @@
       <div class="pine-tabpanel" id="kairi-panel-guide" hidden>
       <div class="pine-sec">
         <span class="pine-sec-label">OVERVIEW — 詳しい概要</span>
+        <p><img src="assets/volabal-panel.jpg" alt="右下パネルの見方" loading="lazy" style="max-width:100%;border-radius:8px"></p>
         <p>【何を見る道具か】乖離率＝価格が移動平均から何％離れているかを、画面下段のカーブで表示します。計算は (終値 − 移動平均) ÷ 移動平均 × 100（％）で、本家 Kairi Relative Index と同じ式です。【「離れすぎ」の知らせ方】カーブが「離れすぎ」ライン、さらに外側の「極端」ラインを超えると、曲線の色と矢印シグナルで知らせます。段階は 極端／離れすぎ／通常 の3つで、アラートも5種類用意してあります。【ラインの決め方＝2方式】パーセンタイル適応（そのチャート自身の過去の乖離率の分布からラインを自動決定）と、ATR換算（乖離の幅をATR＝値動きの大きさで割って判定）を、設定で切り替えます。【価格側の表示】価格チャートには移動平均を表示し、判定ラインを価格に換算した帯（BB風）も任意で重ねられます。</p>
       </div>
 
@@ -1236,13 +1237,67 @@
       </div>
       <p class="pine-lead">上方向の値動きの大きさ（上ボラ）と下方向の値動きの大きさ（下ボラ）を比べて、どちらが強いかを-100から+100の1本の棒で表すTradingView用インジケーターです。0なら上下同じ、+50で上ボラが下ボラの約2倍、-50で下ボラが上ボラの約2倍です。棒の色は、緑が上ボラ優勢・赤が下ボラ優勢で、勢いが強まると濃く、弱まると薄くなります。</p>
       <div class="pine-sec pine-charts">
-        <button type="button" class="pine-acc-btn" aria-expanded="false"><span>パネルの見方</span><span class="acc-arrow">▾</span></button>
-        <div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="Vola Balance パネルの見方" hidden>
+        <button type="button" class="pine-acc-btn" aria-expanded="false"><span>チャート表示例</span><span class="acc-arrow">▾</span></button>
+        <div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="Vola Balance チャート表示例" hidden>
           <div class="carousel-viewport"><div class="carousel-track">
-            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="1 / 1">
+            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="1 / 10">
               <figure class="chart-frame">
-                <img class="chart-thumb" src="assets/volabal-panel.jpg" alt="右下パネルの見方" loading="lazy">
-                <figcaption>右下パネルの見方</figcaption>
+                <img class="chart-thumb" src="assets/volabal-01-usdjpy-4h.jpg" alt="表示例：USDJPY 4時間足" loading="lazy">
+                <figcaption>表示例：USDJPY 4時間足（OANDA）</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="2 / 10">
+              <figure class="chart-frame">
+                <img class="chart-thumb" src="assets/volabal-02-usdjpy-1d.jpg" alt="表示例：USDJPY 日足" loading="lazy">
+                <figcaption>表示例：USDJPY 日足（OANDA）</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="3 / 10">
+              <figure class="chart-frame">
+                <img class="chart-thumb" src="assets/volabal-03-eurusd-4h.jpg" alt="表示例：EURUSD 4時間足" loading="lazy">
+                <figcaption>表示例：EURUSD 4時間足（OANDA）</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="4 / 10">
+              <figure class="chart-frame">
+                <img class="chart-thumb" src="assets/volabal-04-eurusd-1d.jpg" alt="表示例：EURUSD 日足" loading="lazy">
+                <figcaption>表示例：EURUSD 日足（OANDA）</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="5 / 10">
+              <figure class="chart-frame">
+                <img class="chart-thumb" src="assets/volabal-05-gbpjpy-1h.jpg" alt="表示例：GBPJPY 1時間足" loading="lazy">
+                <figcaption>表示例：GBPJPY 1時間足（OANDA）</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="6 / 10">
+              <figure class="chart-frame">
+                <img class="chart-thumb" src="assets/volabal-06-xauusd-4h.jpg" alt="表示例：XAUUSD 4時間足" loading="lazy">
+                <figcaption>表示例：XAUUSD 4時間足（OANDA）</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="7 / 10">
+              <figure class="chart-frame">
+                <img class="chart-thumb" src="assets/volabal-07-xauusd-15m.jpg" alt="表示例：XAUUSD 15分足" loading="lazy">
+                <figcaption>表示例：XAUUSD 15分足（OANDA）</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="8 / 10">
+              <figure class="chart-frame">
+                <img class="chart-thumb" src="assets/volabal-08-eurjpy-1h.jpg" alt="表示例：EURJPY 1時間足" loading="lazy">
+                <figcaption>表示例：EURJPY 1時間足（OANDA）</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="9 / 10">
+              <figure class="chart-frame">
+                <img class="chart-thumb" src="assets/volabal-09-audnzd-1d.jpg" alt="表示例：AUDNZD 日足" loading="lazy">
+                <figcaption>表示例：AUDNZD 日足（OANDA）</figcaption>
+              </figure>
+            </div>
+            <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="10 / 10">
+              <figure class="chart-frame">
+                <img class="chart-thumb" src="assets/volabal-10-gbpusd-15m.jpg" alt="表示例：GBPUSD 15分足" loading="lazy">
+                <figcaption>表示例：GBPUSD 15分足（OANDA）</figcaption>
               </figure>
             </div>
           </div></div>
