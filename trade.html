@@ -747,7 +747,7 @@
       </div>
     </div>
 
-    <div class="shelf-status">STATUS: <b data-count-for="pine">1</b> stored // LATEST: <b>dowbox-table-2.0.pine</b> // UPDATED: <b>2026-12-29</b></div>
+    <div class="shelf-status">STATUS: <b data-count-for="pine">1</b> stored // LATEST: <b>vola-balance.pine</b> // UPDATED: <b>2026-12-29</b></div>
     <input type="search" class="shelf-search" data-search-target="pineShelf" placeholder="SEARCH — 名前 / ファイル名" aria-label="インジケーターを検索">
 
       <div class="trade-group" id="group-pine-locked">
@@ -1226,6 +1226,159 @@
 </div>
 </div>
 </article>
+    <article class="pine-card" data-filled="true" aria-label="Vola Balance">
+      <div class="pine-head">
+        <div>
+          <span class="app-no">ITEM 04 — PINE SCRIPT</span>
+          <h3>Vola Balance</h3>
+        </div>
+        <span class="app-ver">PINE SCRIPT v6</span>
+      </div>
+      <p class="pine-lead">上方向の値動きの大きさ（上ボラ）と下方向の値動きの大きさ（下ボラ）を比べて、どちらが強いかを-100から+100の1本の棒で表すTradingView用インジケーターです。0なら上下同じ、+50で上ボラが下ボラの約2倍、-50で下ボラが上ボラの約2倍です。棒の色は、緑が上ボラ優勢・赤が下ボラ優勢で、勢いが強まると濃く、弱まると薄くなります。</p>
+      <div class="pine-sec pine-charts">
+        <button type="button" class="pine-acc-btn" aria-expanded="false"><span>チャート表示例</span><span class="acc-arrow">▾</span></button>
+        <div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="Vola Balance チャート表示例" hidden>
+          <div class="carousel-viewport"><div class="carousel-track">
+              <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="1 / 10">
+                <figure class="chart-frame">
+                  <img class="chart-thumb" src="assets/volabal-01-usdjpy-4h.jpg" alt="表示例：USDJPY 4時間足" loading="lazy">
+                  <figcaption>表示例：USDJPY 4時間足（OANDA）</figcaption>
+                </figure>
+              </div>
+              <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="2 / 10">
+                <figure class="chart-frame">
+                  <img class="chart-thumb" src="assets/volabal-02-usdjpy-1d.jpg" alt="表示例：USDJPY 日足" loading="lazy">
+                  <figcaption>表示例：USDJPY 日足（OANDA）</figcaption>
+                </figure>
+              </div>
+              <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="3 / 10">
+                <figure class="chart-frame">
+                  <img class="chart-thumb" src="assets/volabal-03-eurusd-4h.jpg" alt="表示例：EURUSD 4時間足" loading="lazy">
+                  <figcaption>表示例：EURUSD 4時間足（OANDA）</figcaption>
+                </figure>
+              </div>
+              <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="4 / 10">
+                <figure class="chart-frame">
+                  <img class="chart-thumb" src="assets/volabal-04-eurusd-1d.jpg" alt="表示例：EURUSD 日足" loading="lazy">
+                  <figcaption>表示例：EURUSD 日足（OANDA）</figcaption>
+                </figure>
+              </div>
+              <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="5 / 10">
+                <figure class="chart-frame">
+                  <img class="chart-thumb" src="assets/volabal-05-gbpjpy-1h.jpg" alt="表示例：GBPJPY 1時間足" loading="lazy">
+                  <figcaption>表示例：GBPJPY 1時間足（OANDA）</figcaption>
+                </figure>
+              </div>
+              <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="6 / 10">
+                <figure class="chart-frame">
+                  <img class="chart-thumb" src="assets/volabal-06-xauusd-4h.jpg" alt="表示例：XAUUSD 4時間足" loading="lazy">
+                  <figcaption>表示例：XAUUSD 4時間足（OANDA）</figcaption>
+                </figure>
+              </div>
+              <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="7 / 10">
+                <figure class="chart-frame">
+                  <img class="chart-thumb" src="assets/volabal-07-xauusd-15m.jpg" alt="表示例：XAUUSD 15分足" loading="lazy">
+                  <figcaption>表示例：XAUUSD 15分足（OANDA）</figcaption>
+                </figure>
+              </div>
+              <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="8 / 10">
+                <figure class="chart-frame">
+                  <img class="chart-thumb" src="assets/volabal-08-eurjpy-1h.jpg" alt="表示例：EURJPY 1時間足" loading="lazy">
+                  <figcaption>表示例：EURJPY 1時間足（OANDA）</figcaption>
+                </figure>
+              </div>
+              <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="9 / 10">
+                <figure class="chart-frame">
+                  <img class="chart-thumb" src="assets/volabal-09-audnzd-1d.jpg" alt="表示例：AUDNZD 日足" loading="lazy">
+                  <figcaption>表示例：AUDNZD 日足（OANDA）</figcaption>
+                </figure>
+              </div>
+              <div class="carousel-slide" role="group" aria-roledescription="slide" aria-label="10 / 10">
+                <figure class="chart-frame">
+                  <img class="chart-thumb" src="assets/volabal-10-gbpusd-15m.jpg" alt="表示例：GBPUSD 15分足" loading="lazy">
+                  <figcaption>表示例：GBPUSD 15分足（OANDA）</figcaption>
+                </figure>
+              </div>
+          </div></div>
+          <div class="carousel-ui">
+            <button class="car-btn" type="button" data-car-prev aria-label="前の表示例へ">◀ PREV</button>
+            <div class="car-dots" aria-label="表示例の選択"></div>
+            <span class="car-count" aria-live="polite">1 / 10</span>
+            <button class="car-btn" type="button" data-car-next aria-label="次の表示例へ">NEXT ▶</button>
+          </div>
+        </div>
+      </div>
+      <div class="pine-tabbar" role="group" aria-label="Vola Balance の詳細タブ">
+        <button class="pine-tab-btn" type="button" data-ptab="guide" aria-expanded="false" aria-controls="volabal-panel-guide"><span class="pt-en">GUIDE</span>使い方</button>
+        <button class="pine-tab-btn" type="button" data-ptab="settings" aria-expanded="false" aria-controls="volabal-panel-settings"><span class="pt-en">SETTINGS</span>設定</button>
+        <button class="pine-tab-btn" type="button" data-ptab="code" aria-expanded="false" aria-controls="volabal-panel-code"><span class="pt-en">CODE 🔒</span>コード</button>
+        <span class="dl-count pine-tab-count">DOWNLOADS: <b data-dl-count="vola-balance.pine">—</b></span>
+      </div>
+      <div class="pine-tabpanel" id="volabal-panel-guide" hidden>
+        <div class="pine-sec">
+          <span class="pine-sec-label">OVERVIEW — 詳しい概要</span>
+          <p><img src="assets/volabal-panel.jpg" alt="右下パネルの見方" loading="lazy" style="max-width:100%;border-radius:8px"></p>
+          <p>【何を見る道具か】前足の終値から上へどれだけ動いたか（上ボラ）と下へどれだけ動いたか（下ボラ）をそれぞれ平滑し、その比を-100から+100の1本の棒（バランス）で表示します。0は上下同じ強さ、+50は上ボラが下ボラの約2倍、+80は約4倍、-50と-80はその逆です。【棒の色】緑は上ボラ優勢、赤は下ボラ優勢で、勢いが前足より強まると濃く、弱まると薄くなります。【上下の線】過去の最大・最小の位置に線が引かれ、平均がプラスなら両方とも青、マイナスなら両方とも赤になります。最大・最小は減衰式で、スパイクの影響が少しずつ薄れていきます。【サイン】バランスが平均から最大・最小へ90%の位置まで到達し、そこから戻り始めた所で、上側に赤い▼、下側に青い▲のサインが出ます。メインチャートにも同じ位置でサインを出せます。【パネル】右下のパネルには、状態・バランス・過去最大・過去最小・上ボラ%・下ボラ%・上下比・勢いが表示されます。</p>
+        </div>
+        <div class="pine-sec">
+          <span class="pine-sec-label">INSTALL — TradingViewへの入れ方</span>
+          <ol class="install-list">
+            <li><span>TradingView で任意の銘柄の<b>チャートを開く</b></span></li>
+            <li><span>画面下部の<b>「Pine エディタ」</b>を開く</span></li>
+            <li><span>エディタ内のコードをすべて消し、このカードの<b>コードを貼り付ける</b>（下の COPY CODE ボタンでコピーできます）</span></li>
+            <li><span><b>「保存」</b>を押して、名前を付けて保存する</span></li>
+            <li><span><b>「チャートに追加」</b>を押すと、チャート上に表示される</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="pine-tabpanel" id="volabal-panel-settings" hidden>
+        <div class="pine-sec">
+          <span class="pine-sec-label">SETTINGS — 設定項目</span>
+          <div class="set-list">
+ <div class="set-row"><span class="set-name">ボラ平滑期間</span><span class="set-def">初期値: 14</span><p>上ボラ・下ボラそれぞれを平滑する期間。</p></div>
+ <div class="set-row"><span class="set-name">感度</span><span class="set-def">初期値: 0.8</span><p>大きいほど少ない倍率で±100に近づく。0.8で上下比2倍が約±50、4倍が約±80。</p></div>
+ <div class="set-row"><span class="set-name">平滑期間</span><span class="set-def">初期値: 3</span><p>バランスの線自体を平滑する期間。</p></div>
+ <div class="set-row"><span class="set-name">最大・最小の方式</span><span class="set-def">初期値: 減衰式（EMA的）</span><p>過去の最大・最小の取り方。減衰式はスパイクの影響が少しずつ薄れ、過去N本は期間を過ぎると急に消える。</p></div>
+ <div class="set-row"><span class="set-name">減衰の半減期（本）</span><span class="set-def">初期値: 300</span><p>減衰式で、スパイクの影響が半分になるまでの本数。</p></div>
+ <div class="set-row"><span class="set-name">過去N本の最大・最小線を表示</span><span class="set-def">初期値: ON</span><p>上下の線（過去の最大・最小）の表示。</p></div>
+ <div class="set-row"><span class="set-name">最大・最小線の期間（本）</span><span class="set-def">初期値: 100</span><p>平均と、過去N本方式の最大・最小を取る期間。</p></div>
+ <div class="set-row"><span class="set-name">サイン位置（平均→最大の%）</span><span class="set-def">初期値: 90</span><p>平均から最大・最小へ向かってこの%の位置を基準にサインを出す。</p></div>
+ <div class="set-row"><span class="set-name">到達サインを表示</span><span class="set-def">初期値: ON</span><p>三角サインの表示。</p></div>
+ <div class="set-row"><span class="set-name">サイン確認位置（平均→最大の%）</span><span class="set-def">初期値: 90</span><p>サイン位置まで到達した後、平均寄りのこの位置まで戻ってからサインを出す。大きくすると早め、小さくすると遅め。</p></div>
+ <div class="set-row"><span class="set-name">サイン方向</span><span class="set-def">初期値: 両方</span><p>サインの出る位置はどの方式でも同じで、方式は出すサインの絞り込み。押し目・戻りは赤い線で赤▼、青い線で青▲。逆方向のみは青い線で赤▼だけ、赤い線で青▲だけ。両方は全部出す。</p></div>
+ <div class="set-row"><span class="set-name">到達ライン（薄グレー）を表示</span><span class="set-def">初期値: OFF</span><p>サイン位置の薄グレーの線の表示。</p></div>
+ <div class="set-row"><span class="set-name">メイン側にもサインを表示</span><span class="set-def">初期値: ON</span><p>サブチャートの三角サインをメインチャートにも同じ位置で出す。オフにするとメイン側だけ消えてサブ側は残る。</p></div>
+ <div class="set-row"><span class="set-name">上サインの色</span><span class="set-def">初期値: 赤</span><p>上側の赤▼サインの色。</p></div>
+ <div class="set-row"><span class="set-name">下サインの色</span><span class="set-def">初期値: 青</span><p>下側の青▲サインの色。</p></div>
+ <div class="set-row"><span class="set-name">サインのサイズ</span><span class="set-def">初期値: 極小</span><p>三角サインの大きさ。極小から特大まで選べる。</p></div>
+ <div class="set-row"><span class="set-name">パネルを表示</span><span class="set-def">初期値: ON</span><p>右下のパネルの表示。</p></div>
+ <div class="set-row"><span class="set-name">パネルのサイズ</span><span class="set-def">初期値: 小</span><p>右下のパネルの大きさ。極小から特大まで選べる。</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="pine-tabpanel" id="volabal-panel-code" hidden>
+        <div class="pine-sec">
+          <span class="pine-sec-label">CODE — コード本体</span>
+          <button type="button" id="volabalCodeAccBtn" aria-expanded="false" hidden style="display:none;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin:0 0 10px;background:#0d1512;border:1px solid #2c4a3a;border-radius:8px;color:#d8ffe9;font:inherit;font-weight:700;cursor:pointer"><span>コードを表示</span><span id="volabalCodeAccArrow">▾</span></button>
+          <div class="code-window" id="volabalCodeWindow">
+            <div class="cw-head"><span>CODE — vola-balance.pine</span><span>PINE SCRIPT v6</span></div>
+            <pre id="volabalCode">🔒 LOCKED — このコードはパスワードで保護されています。
+下の入力欄にパスワードを入れて UNLOCK を押すと表示されます。</pre>
+          </div>
+          <div class="vault-lock" id="volabalLockBox" style="margin:12px 0;padding:12px;border:1px dashed #3aff88;border-radius:8px">
+            <div style="font-weight:700;margin-bottom:8px">🔒 VAULT LOCK — パスワードを入力してください</div>
+            <input type="password" id="volabalPwInput" placeholder="パスワード" autocomplete="off" style="padding:8px 10px;border-radius:6px;border:1px solid #555;background:#111;color:#eee;width:min(320px,100%)">
+            <button class="dl-btn" id="volabalUnlockBtn" type="button" style="margin-left:8px">UNLOCK — 開く</button>
+            <div id="volabalLockMsg" style="margin-top:8px;color:#ff8080;min-height:1em"></div>
+          </div>
+          <p class="group-note">コードのパスワードは管理者にお問い合わせください</p>
+          <div class="pine-actions">
+            <button class="dl-btn" id="volabalCopyBtn" type="button" disabled>COPY CODE — コードをコピー</button>
+            <button class="dl-btn" id="volabalDlBtn" type="button">↓ DOWNLOAD — vola-balance.pine</button>
+          </div>
+        </div>
+      </div>
+    </article>
 </div><!-- /group-pine-locked -->
   <div class="trade-group" id="group-pine-free">
     <div class="group-label">パス無し <span class="group-sub">— 自由にダウンロードできます。コードもそのまま表示します</span></div>
@@ -2106,6 +2259,128 @@ if (dlBtn){
         var a = document.createElement("a");
         a.href = url;
         a.download = "dowzz-43-full-light.pine";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      });
+    }
+  })();
+
+  /* ---------- PINE ITEM 04 (VOLA BALANCE): password vault (AES-256-GCM, PBKDF2-SHA256, encrypted file in assets/) ---------- */
+  (function(){
+    var codeEl = document.getElementById("volabalCode");
+    var copyBtn = document.getElementById("volabalCopyBtn");
+    var dlBtn = document.getElementById("volabalDlBtn");
+    var pwInput = document.getElementById("volabalPwInput");
+    var unlockBtn = document.getElementById("volabalUnlockBtn");
+    var msgEl = document.getElementById("volabalLockMsg");
+    var lockBox = document.getElementById("volabalLockBox");
+    var codeWin = document.getElementById("volabalCodeWindow");
+    var accBtn = document.getElementById("volabalCodeAccBtn");
+    var accArrow = document.getElementById("volabalCodeAccArrow");
+    if (!codeEl) return;
+    var VAULT_URL = "assets/vola-balance.vault.json";
+    var vault = null, vaultPromise = null;
+    var unlockedCode = null, fails = 0, lockedUntil = 0;
+    function b64ToBuf(b64){
+      var bin = atob(b64), arr = new Uint8Array(bin.length);
+      for (var k=0;k<bin.length;k++) arr[k]=bin.charCodeAt(k);
+      return arr;
+    }
+    function concatBuf(a,b){
+      var out = new Uint8Array(a.length+b.length);
+      out.set(a,0); out.set(b,a.length); return out;
+    }
+    function setMsg(t){ if (msgEl) msgEl.textContent = t; }
+    function loadVault(){
+      if (vault) return Promise.resolve(vault);
+      if (!vaultPromise){
+        vaultPromise = fetch(VAULT_URL).then(function(res){
+          if (!res.ok) throw new Error("vault fetch failed");
+          return res.json();
+        }).then(function(v){ vault = v; return v; });
+      }
+      return vaultPromise;
+    }
+    async function tryUnlock(){
+      var now = Date.now();
+      if (now < lockedUntil){ setMsg("試行回数が多すぎます。しばらく待ってからもう一度お試しください。"); return; }
+      var pw = pwInput ? pwInput.value : "";
+      if (!pw){ setMsg("パスワードを入力してください。"); return; }
+      setMsg("復号中…");
+      try {
+        var v = await loadVault();
+        var enc = new TextEncoder();
+        var baseKey = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
+        var key = await crypto.subtle.deriveKey(
+          { name:"PBKDF2", salt:b64ToBuf(v.salt), iterations:v.iter, hash:"SHA-256" },
+          baseKey, { name:"AES-GCM", length:256 }, false, ["decrypt"]);
+        var data = concatBuf(b64ToBuf(v.ct), b64ToBuf(v.tag));
+        var pt = await crypto.subtle.decrypt(
+          { name:"AES-GCM", iv:b64ToBuf(v.iv), tagLength:128 }, key, data);
+        unlockedCode = new TextDecoder().decode(pt);
+        codeEl.textContent = unlockedCode;
+        if (codeWin) codeWin.style.display = "none";
+        if (accBtn){ accBtn.hidden = false; accBtn.style.display = "flex"; accBtn.setAttribute("aria-expanded", "false"); if (accArrow) accArrow.textContent = "▾"; }
+        if (copyBtn) copyBtn.disabled = false;
+        if (dlBtn) dlBtn.disabled = false;
+        if (lockBox) lockBox.style.display = "none";
+        setMsg("");
+      } catch(e){
+        fails++;
+        if (fails >= 5){ lockedUntil = Date.now() + 30000; fails = 0; setMsg("パスワードが違います。5回失敗したため30秒間ロックします。"); }
+        else setMsg("パスワードが違います。（残り " + (5 - fails) + " 回）");
+      }
+    }
+    if (unlockBtn) unlockBtn.addEventListener("click", tryUnlock);
+    if (accBtn && codeWin){
+      accBtn.addEventListener("click", function(){
+        var open = codeWin.style.display !== "none";
+        codeWin.style.display = open ? "none" : "";
+        accBtn.setAttribute("aria-expanded", open ? "false" : "true");
+        if (accArrow) accArrow.textContent = open ? "▾" : "▴";
+      });
+    }
+    if (pwInput) pwInput.addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); tryUnlock(); } });
+    if (copyBtn){
+      var copyLabel = copyBtn.textContent;
+      copyBtn.addEventListener("click", function(){
+        if (unlockedCode === null){ setMsg("まずパスワードで開いてください。"); if (pwInput) pwInput.focus(); return; }
+        var text = unlockedCode;
+        function done(){
+          copyBtn.textContent = "✓ COPIED — コピーしました";
+          setTimeout(function(){ copyBtn.textContent = copyLabel; }, 1800);
+        }
+        function fallback(){
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { if (document.execCommand("copy")) done(); } catch(e){}
+          document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else { fallback(); }
+      });
+    }
+    if (dlBtn){
+      dlBtn.addEventListener("click", function(){
+        if (unlockedCode === null){
+          var card = dlBtn.closest(".pine-card");
+          var tabBtn = card ? card.querySelector('.pine-tab-btn[data-ptab="code"]') : null;
+          if (tabBtn) tabBtn.click();
+          setMsg("ダウンロードにはパスワードが必要です。コードのタブで開錠してください。");
+          if (pwInput) pwInput.focus();
+          return;
+        }
+        var blob = new Blob([unlockedCode], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "vola-balance.pine";
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
