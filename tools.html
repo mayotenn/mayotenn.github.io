@@ -507,9 +507,8 @@
   @media (max-width:1080px){ .tool-grid{ grid-template-columns:1fr 1fr; } }
   @media (max-width:820px){ .tool-grid{ grid-template-columns:1fr; } }
   .tool-card{ display:flex; flex-direction:column; }
-  .tool-card.acc-closed > .howto-body{ display:none; }
-  .tool-acc-btn{ margin-top:12px; align-self:flex-start; background:transparent; border:1px solid var(--line-bright); color:var(--green); font-family:var(--mono); font-size:12px; letter-spacing:.1em; padding:8px 14px; cursor:pointer; }
-  .tool-acc-btn:hover{ background:rgba(0,255,65,.08); }
+  .tool-card{ cursor:pointer; }
+  .tool-card-open{ margin-top:12px; font-family:var(--mono); font-size:12px; letter-spacing:.12em; color:var(--cyan); }
   .tool-card h3{ font-family:var(--display); font-size:21px; }
   .tool-card > .howto-body{ flex:1; display:flex; flex-direction:column; gap:10px; padding:0; }
   .tool-card > .howto-body > .tool-dl{ margin-top:auto; }
@@ -661,7 +660,7 @@
     </div>
 
     <div class="tool-grid" id="toolGrid" style="margin-top:18px;" hidden>
-      <div class="card tool-card acc-closed" id="cardKeyroom">
+      <div class="card tool-card" id="cardKeyroom" data-howto="tool-keyroom-pc">
         <div class="tool-head">
           <span id="keyroomCardIcon"></span>
           <div>
@@ -669,9 +668,9 @@
             <h3>KEYROOM — PC版</h3>
           </div>
         </div>
-        <button type="button" class="tool-acc-btn" data-acc aria-expanded="false">詳細とダウンロード ▾</button>
+        <span class="tool-card-open" aria-hidden="true">開く ›</span>
       </div>
-      <div class="card tool-card acc-closed" id="cardUnionDrive">
+      <div class="card tool-card" id="cardUnionDrive" data-howto="tool-union-drive">
         <div class="tool-head">
           <span id="unionDriveCardIcon"></span>
           <div>
@@ -679,9 +678,9 @@
             <h3>UNION DRIVE</h3>
           </div>
         </div>
-        <button type="button" class="tool-acc-btn" data-acc aria-expanded="false">詳細とダウンロード ▾</button>
+        <span class="tool-card-open" aria-hidden="true">開く ›</span>
       </div>
-      <div class="card tool-card acc-closed" id="cardSupermium">
+      <div class="card tool-card" id="cardSupermium" data-howto="tool-supermium">
         <div class="tool-head">
           <span id="supermiumCardIcon"></span>
           <div>
@@ -689,9 +688,9 @@
             <h3>Supermium Auto Update</h3>
           </div>
         </div>
-        <button type="button" class="tool-acc-btn" data-acc aria-expanded="false">詳細とダウンロード ▾</button>
+        <span class="tool-card-open" aria-hidden="true">開く ›</span>
       </div>
-      <div class="card tool-card acc-closed" id="cardVideograb">
+      <div class="card tool-card" id="cardVideograb" data-howto="tool-videograb">
         <div class="tool-head">
           <span id="videograbCardIcon"></span>
           <div>
@@ -699,7 +698,7 @@
             <h3>VideoGrab</h3>
           </div>
         </div>
-        <button type="button" class="tool-acc-btn" data-acc aria-expanded="false">詳細とダウンロード ▾</button>
+        <span class="tool-card-open" aria-hidden="true">開く ›</span>
       </div>
     </div>
 
@@ -1775,10 +1774,6 @@ document.querySelectorAll(".howto-dialog").forEach(function(dlg){
   function applyView(view, save){
     if (view !== "card" && view !== "grid") view = "list";
     closeOpenDialogs();
-    bodies.forEach(function(t){
-      if (view === "card"){ t.card.appendChild(t.body); }
-      else { t.dialog.appendChild(t.body); }
-    });
     if (icon && iconHome && cardSlot && tileSlot){
       if (view === "card"){ cardSlot.appendChild(icon); }
       else if (view === "grid"){ tileSlot.appendChild(icon); }
@@ -1816,19 +1811,7 @@ document.querySelectorAll(".howto-dialog").forEach(function(dlg){
 })();
 </script>
 
-<script>
-(function(){
-  document.querySelectorAll(".tool-acc-btn").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var card = btn.closest(".tool-card");
-      if (!card) return;
-      var closed = card.classList.toggle("acc-closed");
-      btn.setAttribute("aria-expanded", closed ? "false" : "true");
-      btn.textContent = closed ? "詳細とダウンロード \u25be" : "閉じる \u25b4";
-    });
-  });
-})();
-</script>
+
 
 <!-- secret room entrance: transparent tap area, bottom-right -->
 <style>
