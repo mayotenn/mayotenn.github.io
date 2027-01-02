@@ -719,7 +719,7 @@
       <span class="t-en">TRADE</span><span class="t-ja">トレード</span><span class="t-count">3</span>
     </a>
     <a class="tab-btn" role="tab" id="tab-tools" aria-selected="true" data-tab="tools" href="tools.html">
-      <span class="t-en">TOOLS</span><span class="t-ja">ツール</span><span class="t-count">5</span>
+      <span class="t-en">TOOLS</span><span class="t-ja">ツール</span><span class="t-count">6</span>
     </a>
   </nav>
 
@@ -775,6 +775,10 @@
           </div>
         </div>
       </div>
+      <div class="card tool-card" id="cardVideograb">
+        <span class="card-en">TOOL 06 — VIDEOGRAB</span>
+        <h3>VideoGrab</h3>
+      </div>
     </div>
 
     <div class="tool-list" id="toolList" style="margin-top:18px;">
@@ -821,6 +825,14 @@
         </span>
         <span class="tool-row-open" aria-hidden="true">開く ›</span>
       </button>
+      <button type="button" class="tool-row" data-howto="tool-videograb">
+        <span class="tool-row-text">
+          <span class="card-en">TOOL 06 — VIDEOGRAB</span>
+          <span class="tool-row-title">VideoGrab</span>
+          <span class="tool-row-desc">ページ内の動画を検出して保存するブラウザ拡張（Chrome系／Firefox系）</span>
+        </span>
+        <span class="tool-row-open" aria-hidden="true">開く ›</span>
+      </button>
     </div>
     <div class="tool-tiles" id="toolTiles" style="margin-top:18px;" hidden>
       <button type="button" class="tool-tile" data-howto="tool-metronome">
@@ -847,6 +859,11 @@
         <span id="supermiumTileIcon"></span>
         <span class="card-en">TOOL 05 — SUPERMIUM AUTO UPDATE</span>
         <span class="tool-tile-title">Supermium Auto Update</span>
+      </button>
+      <button type="button" class="tool-tile" data-howto="tool-videograb">
+        <span class="tool-tile-icon" aria-hidden="true">▽</span>
+        <span class="card-en">TOOL 06 — VIDEOGRAB</span>
+        <span class="tool-tile-title">VideoGrab</span>
       </button>
     </div>
   </section>
@@ -1009,6 +1026,24 @@
     <p>ポップアップで自動更新のON/OFF、手動更新、種類（Windows 10/11 64bit／旧Windows 64bit／32bit）の変更ができます。更新時はブラウザが再起動するので、編集中の内容は保存しておいてください。ログは %LOCALAPPDATA%\SupermiumAutoUpdate\update.log に残ります。</p>
   </div>
 </dialog>
+<dialog class="howto-dialog" id="howto-videograb">
+  <div class="howto-head">
+    <span class="howto-head-title">【VideoGrabの詳しい使い方】</span>
+    <button type="button" class="howto-close" data-close aria-label="閉じる">×</button>
+  </div>
+  <div class="howto-body">
+    <p>ページ内の動画を検出して保存するブラウザ拡張機能です。Chrome系（Chrome／Sidekickなど）とFirefox系（Firefox／Floorpなど）の両方に対応しています。</p>
+    <ol>
+      <li>お使いのブラウザに合わせて、Chrome系は videograb122.zip、Firefox系は videograbff122.zip をダウンロードして展開します。</li>
+      <li>Chrome系の場合は拡張機能の管理画面でデベロッパーモードを有効にし、「パッケージ化されていない拡張機能を読み込む」から展開したフォルダを選びます。Firefox系の場合は about:debugging の「一時的なアドオンを読み込む」からフォルダ内の manifest.json を選びます（Firefox系の一時読み込みはブラウザを再起動すると消えるため、そのときは読み込み直してください）。</li>
+      <li>動画のあるページを開いて動画を再生し、ツールバーのVideoGrabアイコンを開くと、検出した動画が一覧で表示されます。</li>
+      <li>HLS形式の場合は画質と保存形式（TS／MP4）を選んでダウンロードを押すと、管理タブで取得が始まります。途中での中止や、取得済み分を保持したままの再開もできます。</li>
+    </ol>
+    <p>・注意：blob形式の動画やDRMで保護された動画、YouTubeの動画は保存できません。</p>
+    <p>・注意：個人で楽しむ範囲でお使いください。</p>
+  </div>
+</dialog>
+
 
 <dialog class="howto-dialog tool-dialog" id="tool-metronome">
   <div class="howto-head">
@@ -1147,6 +1182,25 @@
     </div>
   </div>
 </dialog>
+<dialog class="howto-dialog tool-dialog" id="tool-videograb">
+  <div class="howto-head">
+    <span class="howto-head-title">TOOL 06 — VideoGrab</span>
+    <button type="button" class="howto-close" data-close aria-label="閉じる">×</button>
+  </div>
+  <div class="howto-body">
+    <p class="tool-note">開いているページの中にある動画ファイルやHLS／DASH形式の配信を見つけて一覧表示し、保存できる個人用のブラウザ拡張機能です。HLSは画質を選んでセグメントを並列で取得し、TS形式のまま、またはMP4形式に変換（再エンコードなし）して保存できます。DASHにも対応しています。</p>
+    <p class="tool-note">バージョン 1.22.0：Chrome系ブラウザ用とFirefox系ブラウザ用があります。お使いのブラウザに合う方をダウンロードしてください。パスワードは不要で、そのままダウンロードできます。</p>
+    <div class="tool-dl">
+      <a class="dl-btn" href="assets/videograb122.zip" download>↓ DOWNLOAD — videograb122.zip（Chrome系・v1.22.0）</a>
+      <button type="button" class="dl-howto" data-howto="howto-videograb">詳しい使い方</button>
+      <span class="dl-count">DOWNLOADS: <b>—</b></span>
+    </div>
+    <div class="tool-dl">
+      <a class="dl-btn" href="assets/videograbff122.zip" download>↓ DOWNLOAD — videograbff122.zip（Firefox系・v1.22.0）</a>
+    </div>
+  </div>
+</dialog>
+
 
 <dialog class="howto-dialog" id="dlPassDialog">
 <div class="howto-head">
@@ -2260,7 +2314,8 @@ document.querySelectorAll(".howto-dialog").forEach(function(dlg){
     { dialog: "tool-hz", card: "cardHz" },
     { dialog: "tool-keyroom-pc", card: "cardKeyroom" },
     { dialog: "tool-union-drive", card: "cardUnionDrive" },
-    { dialog: "tool-supermium", card: "cardSupermium" }
+    { dialog: "tool-supermium", card: "cardSupermium" },
+    { dialog: "tool-videograb", card: "cardVideograb" }
   ];
   var bodies = [];
   for (var i = 0; i < pairs.length; i++){
