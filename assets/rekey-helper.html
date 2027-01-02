@@ -30,6 +30,17 @@
 </form>
 <div id="status"></div>
 
+<div id="pasteArea" style="display:none; margin-top:2em;">
+  <h2>結果の受け渡し</h2>
+  <p>暗号化が終わると、下の欄に新しい vault JSON が入ります。「ペーストへ送信」ボタンを押すと、ペーストサービスへ送られて結果ページへ移動します。移動先のURLが受け渡しに必要です。</p>
+  <form action="https://dpaste.com/api/v2/" method="POST">
+    <textarea name="content" id="pasteContent" rows="4" style="width:100%;"></textarea>
+    <input type="hidden" name="syntax" value="text">
+    <input type="hidden" name="expiry_days" value="1">
+    <p><button type="submit" id="pasteSend">ペーストへ送信</button></p>
+  </form>
+</div>
+
 <div id="chunkArea" style="display:none; margin-top:2em;">
   <h2>vault JSON 分割表示</h2>
   <p id="chunkMeta"></p>
@@ -115,6 +126,8 @@ document.getElementById("go").addEventListener("click", async function(){
     setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
     var jsonHash = await sha256Hex(enc.encode(json));
     status.textContent = "自己検証OK（復号結果が平文と完全一致）。\n平文バイト数: " + a.length + "\n平文SHA-256: " + hash + "\n新しいvault JSONのバイト数: " + json.length + "\nvault JSON SHA-256: " + jsonHash + "\nダウンロードを開始しました。";
+    document.getElementById("pasteContent").value = json;
+    document.getElementById("pasteArea").style.display = "block";
     // 分割表示の準備（ダウンロード物を受け取れない環境向けの読み出し用）
     var CHUNK = 12000;
     window.__chunks = [];
