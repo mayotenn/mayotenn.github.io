@@ -881,8 +881,8 @@
   <div class="howto-body">
     <p>ページ内の動画を検出して保存するブラウザ拡張機能です。Chrome系（Chrome／Sidekickなど）とFirefox系（Firefox／Floorpなど）の両方に対応しています。</p>
     <ol>
-      <li>お使いのブラウザに合わせて、Chrome系は videograb122.zip、Firefox系は videograbff122.zip をダウンロードして展開します。</li>
-      <li>Chrome系の場合は拡張機能の管理画面でデベロッパーモードを有効にし、「パッケージ化されていない拡張機能を読み込む」から展開したフォルダを選びます。Firefox系の場合は about:debugging の「一時的なアドオンを読み込む」からフォルダ内の manifest.json を選びます（Firefox系の一時読み込みはブラウザを再起動すると消えるため、そのときは読み込み直してください）。</li>
+      <li>お使いのブラウザに合わせて、Chrome系は videograb122.zip をダウンロードして展開します。Firefox系は videograb-1.22.0.xpi をダウンロードします（展開は不要です）。</li>
+      <li>Chrome系の場合は拡張機能の管理画面でデベロッパーモードを有効にし、「パッケージ化されていない拡張機能を読み込む」から展開したフォルダを選びます。Firefox系の場合は、アドオンの管理画面（about:addons）の歯車メニューから「ファイルからアドオンをインストール」を選び、ダウンロードしたXPIファイルを指定します。XPIで入れた場合は、ブラウザを再起動してもそのまま残ります。</li>
       <li>動画のあるページを開いて動画を再生し、ツールバーのVideoGrabアイコンを開くと、検出した動画が一覧で表示されます。</li>
       <li>HLS形式の場合は画質と保存形式（TS／MP4）を選んでダウンロードを押すと、管理タブで取得が始まります。途中での中止や、取得済み分を保持したままの再開もできます。</li>
     </ol>
@@ -949,9 +949,6 @@
     <div class="tool-dl">
       <a class="dl-btn" href="assets/videograb122.zip" download>↓ DOWNLOAD — videograb122.zip（Chrome系・v1.22.0）</a>
       <button type="button" class="dl-howto" data-howto="howto-videograb">詳しい使い方</button>
-    </div>
-    <div class="tool-dl">
-      <a class="dl-btn" href="assets/videograbff122.zip" download>↓ DOWNLOAD — videograbff122.zip（Firefox系・v1.22.0）</a>
     </div>
     <div class="tool-dl">
       <a class="dl-btn" href="assets/videograb-1.22.0.xpi" download>↓ DOWNLOAD — videograb-1.22.0.xpi（Firefox系・恒久インストール用XPI）</a>
