@@ -30,6 +30,19 @@
 </form>
 <div id="status"></div>
 
+<div id="chunkArea" style="display:none; margin-top:2em;">
+  <h2>vault JSON 分割表示</h2>
+  <p id="chunkMeta"></p>
+  <p>
+    <button type="button" id="prevChunk">前のチャンク</button>
+    <input type="number" id="chunkIdx" value="0" min="0" style="width:6em;">
+    <button type="button" id="showChunk">表示</button>
+    <button type="button" id="nextChunk">次のチャンク</button>
+  </p>
+  <p id="chunkHash"></p>
+  <pre id="chunkText" style="white-space: pre-wrap; word-break: break-all; border: 1px solid #888; padding: .5em;"></pre>
+</div>
+
 <script>
 function bufToB64(buf){
   var bytes = new Uint8Array(buf), s = "";
@@ -100,10 +113,37 @@ document.getElementById("go").addEventListener("click", async function(){
     link.click();
     link.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
-    status.textContent = "自己検証OK（復号結果が平文と完全一致）。\n平文バイト数: " + a.length + "\n平文SHA-256: " + hash + "\n新しいvault JSONのバイト数: " + json.length + "\nダウンロードを開始しました。";
+    var jsonHash = await sha256Hex(enc.encode(json));
+    status.textContent = "自己検証OK（復号結果が平文と完全一致）。\n平文バイト数: " + a.length + "\n平文SHA-256: " + hash + "\n新しいvault JSONのバイト数: " + json.length + "\nvault JSON SHA-256: " + jsonHash + "\nダウンロードを開始しました。";
+    // 分割表示の準備（ダウンロード物を受け取れない環境向けの読み出し用）
+    var CHUNK = 12000;
+    window.__chunks = [];
+    for (var c = 0; c < json.length; c += CHUNK){ window.__chunks.push(json.slice(c, c + CHUNK)); }
+    document.getElementById("chunkArea").style.display = "block";
+    document.getElementById("chunkMeta").textContent = "全 " + window.__chunks.length + " チャンク（1チャンク最大 " + CHUNK + " 文字）。vault JSON SHA-256: " + jsonHash;
+    window.__showChunk(0);
   } catch (e) {
     status.textContent = "エラーが発生しました: " + (e && e.message ? e.message : e);
   }
+});
+window.__showChunk = async function(i){
+  if (!window.__chunks){ return; }
+  if (i < 0) i = 0;
+  if (i >= window.__chunks.length) i = window.__chunks.length - 1;
+  var enc = new TextEncoder();
+  var h = await sha256Hex(enc.encode(window.__chunks[i]));
+  document.getElementById("chunkIdx").value = i;
+  document.getElementById("chunkHash").textContent = "CHUNK " + i + " / " + (window.__chunks.length - 1) + " SHA-256: " + h;
+  document.getElementById("chunkText").textContent = window.__chunks[i];
+};
+document.getElementById("showChunk").addEventListener("click", function(){
+  window.__showChunk(parseInt(document.getElementById("chunkIdx").value, 10) || 0);
+});
+document.getElementById("prevChunk").addEventListener("click", function(){
+  window.__showChunk((parseInt(document.getElementById("chunkIdx").value, 10) || 0) - 1);
+});
+document.getElementById("nextChunk").addEventListener("click", function(){
+  window.__showChunk((parseInt(document.getElementById("chunkIdx").value, 10) || 0) + 1);
 });
 </script>
 </body>
