@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekey Helper (temporary)</title>
+<style>
+  body { font-family: sans-serif; margin: 2em; max-width: 40em; line-height: 1.6; }
+  label { display: block; margin-top: 1.2em; font-weight: bold; }
+  input { margin-top: .3em; padding: .4em; width: 100%; box-sizing: border-box; }
+  button { margin-top: 1.5em; padding: .6em 1.2em; font-size: 1em; }
+  #status { margin-top: 1.2em; white-space: pre-wrap; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>Rekey Helper（一時ページ）</h1>
+<p>平文ファイルを読み込み、入力されたパスワードで暗号化し直して、新しい vault JSON をダウンロードします。暗号化した直後に同じパスワードで復号し、平文と一致することもこのページの中で確認します。平文とパスワードはこのページの外へ送信されません。</p>
+
+<form id="rekey-form" autocomplete="on" onsubmit="return false;">
+  <label>ユーザー名
+    <input type="text" name="username" autocomplete="username" value="room">
+  </label>
+  <label>新しいパスワード（保存済みのものが自動入力されます）
+    <input type="password" name="password" id="pw" autocomplete="current-password">
+  </label>
+  <label>平文ファイル
+    <input type="file" name="plain" id="file">
+  </label>
+  <button type="button" id="go">再暗号化してダウンロード</button>
+</form>
+<div id="status"></div>
+
+<script>
+function bufToB64(buf){
+  var bytes = new Uint8Array(buf), s = "";
+  for (var i = 0; i < bytes.length; i += 0x8000){
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(s);
+}
+function b64ToBuf(b64){
+  var s = atob(b64), bytes = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+  return bytes.buffer;
+}
+function concatBuf(a, b){
+  var x = new Uint8Array(a), y = new Uint8Array(b), out = new Uint8Array(x.length + y.length);
+  out.set(x, 0); out.set(y, x.length);
+  return out.buffer;
+}
+async function sha256Hex(buf){
+  var h = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(h)).map(function(b){ return b.toString(16).padStart(2, "0"); }).join("");
+}
+document.getElementById("go").addEventListener("click", async function(){
+  var status = document.getElementById("status");
+  var pw = document.getElementById("pw").value;
+  var fileEl = document.getElementById("file");
+  if (!pw){ status.textContent = "パスワードが入力されていません。"; return; }
+  if (!fileEl.files || !fileEl.files[0]){ status.textContent = "平文ファイルが選ばれていません。"; return; }
+  status.textContent = "処理中…";
+  try {
+    var plainBuf = await fileEl.files[0].arrayBuffer();
+    var enc = new TextEncoder();
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var baseKey = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
+    var key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: salt, iterations: 210000, hash: "SHA-256" },
+      baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    var ctWithTag = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, tagLength: 128 }, key, plainBuf);
+    var all = new Uint8Array(ctWithTag);
+    var ct = all.slice(0, all.length - 16);
+    var tag = all.slice(all.length - 16);
+    var vault = {
+      v: 1,
+      kdf: "pbkdf2-sha256",
+      iter: 210000,
+      alg: "aes-256-gcm",
+      salt: bufToB64(salt),
+      iv: bufToB64(iv),
+      tag: bufToB64(tag),
+      ct: bufToB64(ct)
+    };
+    // 自己検証: 同じパスワードで復号し、平文とバイト単位で一致するか確認する
+    var data = concatBuf(b64ToBuf(vault.ct), b64ToBuf(vault.tag));
+    var back = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBuf(vault.iv), tagLength: 128 }, key, data);
+    var a = new Uint8Array(plainBuf), b = new Uint8Array(back);
+    var ok = a.length === b.length;
+    if (ok){ for (var i = 0; i < a.length; i++){ if (a[i] !== b[i]){ ok = false; break; } } }
+    if (!ok){ status.textContent = "自己検証に失敗しました。ダウンロードは行いません。"; return; }
+    var hash = await sha256Hex(plainBuf);
+    var json = JSON.stringify(vault);
+    var blob = new Blob([json], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = "x-thread-reader.vault.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+    status.textContent = "自己検証OK（復号結果が平文と完全一致）。\n平文バイト数: " + a.length + "\n平文SHA-256: " + hash + "\n新しいvault JSONのバイト数: " + json.length + "\nダウンロードを開始しました。";
+  } catch (e) {
+    status.textContent = "エラーが発生しました: " + (e && e.message ? e.message : e);
+  }
+});
+</script>
+</body>
+</html>
